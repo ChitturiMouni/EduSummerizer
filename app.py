@@ -134,6 +134,8 @@ db.init_app(app)
 @app.before_request
 def refresh_session():
     public_api_paths = {
+        "/api/index",
+        "/health",
         "/api/health",
         "/api/auth/health",
         "/api/login",
