@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard | EduSummerizer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/faculty.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- ========================= -->
+    <!-- Sidebar -->
+    <!-- ========================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <span>EduSummerizer</span>
+        </div>
+
+        <ul class="menu">
+
+            <li class="active" data-section="dashboard">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </li>
+
+            <li data-section="students">
+                <i class="fa-solid fa-users"></i>
+                <span>Students</span>
+            </li>
+
+            <li data-section="attendance">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>Attendance</span>
+            </li>
+
+            <li data-section="activity">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Student Activity</span>
+            </li>
+
+            <li data-section="credentials">
+                <i class="fa-solid fa-key"></i>
+                <span>Login Credentials</span>
+            </li>
+
+            <li data-section="syllabus">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>Syllabus</span>
+            </li>
+
+            <li data-section="materials">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Materials / Uploads</span>
+            </li>
+
+            <li data-section="settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </li>
+
+        </ul>
+
+        <div class="sidebar-footer">
+            <a href="/" class="home-link">
+                <i class="fa-solid fa-house"></i>
+                Visit Site
+            </a>
+            <a href="/logout" class="logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- ========================= -->
+    <!-- Main Content -->
+    <!-- ========================= -->
+
+    <main class="main-content">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" type="button" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <h2 id="welcomeTitle">Welcome Faculty 👨‍🏫</h2>
+                <p>Manage students, attendance, activity and course materials.</p>
+            </div>
+
+            <div class="top-actions">
+                <span id="liveClock"></span>
+                <button id="darkMode" title="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================= -->
+        <!-- DASHBOARD SECTION -->
+        <!-- ========================= -->
+
+        <section class="section active" id="dashboardSection">
+
+            <div class="cards">
+
+                <div class="card" onclick="goToSection('students')">
+                    <div class="card-icon blue"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div class="card-content">
+                        <h3 id="statStudents">0</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="goToSection('attendance')">
+                    <div class="card-icon green"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <div class="card-content">
+                        <h3 id="statAttendance">0</h3>
+                        <p>Attendance Records</p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="goToSection('activity')">
+                    <div class="card-icon orange"><i class="fa-solid fa-bolt"></i></div>
+                    <div class="card-content">
+                        <h3 id="statActivity">0</h3>
+                        <p>Activity Logs</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="cards">
+
+                <div class="card" onclick="goToSection('syllabus')">
+                    <div class="card-icon teal"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="card-content">
+                        <h3 id="statSyllabus">0</h3>
+                        <p>Syllabus Items</p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="goToSection('materials')">
+                    <div class="card-icon red"><i class="fa-solid fa-folder-open"></i></div>
+                    <div class="card-content">
+                        <h3 id="statMaterials">0</h3>
+                        <p>Uploaded Materials</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================= -->
+        <!-- STUDENTS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="studentsSection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>Students <span id="facultyCollege" style="font-size:0.75em;font-weight:normal;color:var(--muted);">Loading college...</span></h2>
+                    <div class="table-actions" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <select id="collegeFilter" aria-label="Select college" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);min-width:170px;">
+                            <option value="all">All Colleges</option>
+                        </select>
+                        <select id="departmentFilter" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);min-width:170px;">
+                            <option value="all">All Departments</option>
+                        </select>
+                        <input type="text" id="studentSearch" placeholder="Search students..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th>Semester</th>
+                                <th>Progress</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsBody">
+                            <tr><td colspan="6">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- ATTENDANCE SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="attendanceSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Mark Attendance</h2></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Student</label>
+                        <select id="attendanceStudent"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="attendanceStatus">
+                            <option value="present">Present</option>
+                            <option value="absent">Absent</option>
+                            <option value="late">Late</option>
+                            <option value="leave">Leave</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="attendanceDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Note (optional)</label>
+                        <input type="text" id="attendanceNote" placeholder="Remarks">
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="markAttendance()">
+                    <i class="fa-solid fa-check"></i> Mark Attendance
+                </button>
+            </div>
+
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>Attendance Records</h2>
+                    <div class="table-actions">
+                        <input type="date" id="attendanceFilterDate" onchange="loadAttendance()" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Note</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceBody">
+                            <tr><td colspan="5">Loading attendance...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- STUDENT ACTIVITY SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="activitySection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Log Student Activity</h2></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Student</label>
+                        <select id="activityStudent"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Activity Type</label>
+                        <input type="text" id="activityType" placeholder="e.g. Quiz attempted">
+                    </div>
+                    <div class="form-group">
+                        <label>Detail</label>
+                        <input type="text" id="activityDetail" placeholder="Description">
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="logActivity()">
+                    <i class="fa-solid fa-plus"></i> Log Activity
+                </button>
+            </div>
+
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Recent Activity</h2></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Type</th>
+                                <th>Detail</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityBody">
+                            <tr><td colspan="4">Loading activity...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Selected Student Performance</h2></div>
+                <p id="selectedStudentChartStatus">Select a registered student to view performance and activity time.</p>
+                <div class="student-chart-grid">
+                    <div class="student-chart"><canvas id="studentPerformanceChart"></canvas></div>
+                    <div class="student-chart"><canvas id="studentActivityChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- CREDENTIALS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="credentialsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Student Login Credentials</h2></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="credentialsBody">
+                            <tr><td colspan="6">Loading credentials...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- SYLLABUS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="syllabusSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Add Syllabus</h2></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Subject *</label>
+                        <input type="text" id="syllabusSubject" placeholder="e.g. Data Structures">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" id="syllabusUnit" placeholder="e.g. Unit 1">
+                    </div>
+                    <div class="form-group">
+                        <label>Topic</label>
+                        <input type="text" id="syllabusTopic" placeholder="e.g. Arrays">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="syllabusDescription" placeholder="Short description">
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="addSyllabus()">
+                    <i class="fa-solid fa-plus"></i> Add Syllabus
+                </button>
+            </div>
+
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Syllabus List</h2></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Unit</th>
+                                <th>Topic</th>
+                                <th>Description</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="syllabusBody">
+                            <tr><td colspan="5">Loading syllabus...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- MATERIALS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="materialsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Upload Material</h2></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="materialCategory">
+                            <option value="material">Material</option>
+                            <option value="notes">Notes</option>
+                            <option value="assignment">Assignment</option>
+                            <option value="syllabus">Syllabus</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>File (documents, spreadsheets, images, or videos)</label>
+                        <input type="file" id="materialFile">
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="uploadMaterial()">
+                    <i class="fa-solid fa-upload"></i> Upload Material
+                </button>
+            </div>
+
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Uploaded Materials</h2></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Category</th>
+                                <th>Size</th>
+                                <th>Uploaded</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materialsBody">
+                            <tr><td colspan="5">Loading materials...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- SETTINGS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="settingsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Faculty Settings</h2></div>
+                <div class="profile-card">
+                    <i class="fa-solid fa-user-tie profile-icon"></i>
+                    <h3 id="profileName">Faculty Member</h3>
+                    <p id="profileEmail">faculty@example.com</p>
+                    <p id="profileRole">Faculty</p>
+                    <p id="profileDept"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Toast container -->
+<div id="toastContainer"></div>
+
+<!-- Loader -->
+<div id="pageLoader"><div class="loader"></div></div>
+
+<!-- ========================= -->
+<!-- SCRIPTS -->
+<!-- ========================= -->
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/language.js') }}"></script>
+<script src="{{ url_for('static', filename='js/faculty_dashboard.js') }}"></script>
+
+</body>
+
+</html>

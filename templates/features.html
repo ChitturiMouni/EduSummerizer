@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Features | EduSummerizer</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>EduSummerizer</span>
+        </div>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/features" class="active">Features</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a href="/support">Support</a>
+        </nav>
+        <div class="nav-buttons">
+            <a href="/login" class="login-btn">Login</a>
+            <a href="/register" class="register-btn">Register</a>
+        </div>
+    </header>
+
+    <section class="features" style="padding-top:140px;">
+        <div class="section-title">
+            <h2>Powerful AI Features</h2>
+            <p>Everything students and faculty need in one intelligent platform.</p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <i class="fa-solid fa-file-lines"></i>
+                <h3>AI Summarizer</h3>
+                <p>Summarize PDFs, DOCX, PPT, Excel, Images, Flowcharts, Websites, Videos and Long Paragraphs in seconds.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-book-open"></i>
+                <h3>Notes Generator</h3>
+                <p>Generate detailed notes, revision notes, key concepts, examples and definitions with a single click.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-robot"></i>
+                <h3>Educational AI Bot</h3>
+                <p>Ask educational questions and receive instant AI-powered answers to clear your doubts anytime.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-list-check"></i>
+                <h3>Quiz & Assignment Generator</h3>
+                <p>Create MCQs, practice quizzes and full academic assignments from any study material.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-chart-line"></i>
+                <h3>Performance Tracking</h3>
+                <p>Track progress, summaries, quizzes, study hours and learning analytics in one place.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-language"></i>
+                <h3>Multiple Languages</h3>
+                <p>English, Telugu, Hindi, Tamil, Kannada, Malayalam and many more supported languages.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-download"></i>
+                <h3>Download Anywhere</h3>
+                <p>Download summaries, notes and assignments as PDF, DOCX, PPT, TXT and more.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-users-gear"></i>
+                <h3>Faculty Management</h3>
+                <p>Track student attendance, activity, web usage, credentials and share syllabus & materials.</p>
+            </div>
+
+<div class="feature-card">
+                <i class="fa-solid fa-user-shield"></i>
+                <h3>Role-Based Secure Login</h3>
+                <p>Secure role-based authentication for Students, Faculty and Administrators with dedicated dashboards.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Ready to Learn Faster?</h2>
+        <p>Join EduSummerizer and experience the power of AI-driven learning.</p>
+        <a href="/register" class="primary-btn">Create Free Account</a>
+    </section>
+
+    <footer class="footer">
+        <div>
+            <h2>EduSummerizer</h2>
+            <p>AI-Powered Learning Platform for Students and Faculty.</p>
+        </div>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="/features">Features</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a href="/support">Support</a>
+        </div>
+<div>
+            <h3>Get Help</h3>
+            <a href="/contact">Contact</a>
+            <a href="/support">Support</a>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

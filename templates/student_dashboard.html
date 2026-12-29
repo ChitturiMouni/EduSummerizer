@@ -1,0 +1,45 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'Welcome, ' ~ session.get('user_name', 'Student') ~ '! 👋' %}
+{% set student_page_description = 'Learn smarter with AI' %}
+{% block title %}Student Dashboard | EduSummerizer{% endblock %}
+{% block content %}
+<section class="stats-grid">
+    <article class="stats-card"><div class="stats-card__icon"><i class="fa-solid fa-user-check"></i></div><div class="stats-card__body"><h3 id="attendancePresent">0</h3><p>Present</p></div></article>
+    <article class="stats-card"><div class="stats-card__icon"><i class="fa-solid fa-user-xmark"></i></div><div class="stats-card__body"><h3 id="attendanceAbsent">0</h3><p>Absent</p></div></article>
+    <article class="stats-card"><div class="stats-card__icon"><i class="fa-solid fa-calendar-check"></i></div><div class="stats-card__body"><h3 id="attendanceRate">0%</h3><p>Attendance %</p></div></article>
+    <article class="stats-card"><div class="stats-card__icon"><i class="fa-solid fa-chart-line"></i></div><div class="stats-card__body"><h3 id="quizActivityProgress">0%</h3><p>Quiz / Activity Progress</p></div></article>
+    <article class="stats-card"><div class="stats-card__icon"><i class="fa-solid fa-award"></i></div><div class="stats-card__body"><h3 id="quizAverage">0%</h3><p>Average Quiz Marks</p></div></article>
+    <article class="stats-card"><div class="stats-card__icon"><i class="fa-solid fa-clipboard-question"></i></div><div class="stats-card__body"><h3 id="latestQuizScore">0</h3><p>Latest Quiz Marks</p></div></article>
+</section>
+<section class="overview-grid">
+    <article class="overview-panel">
+        <div class="panel-header compact"><div><span class="eyebrow">Focus Today</span><h2>Track your study plan</h2></div><span class="icon-badge"><i class="fa-solid fa-calendar-check"></i></span></div>
+        <ul class="study-focus-list">
+            <li class="study-focus-item"><span class="focus-badge"><i class="fa-solid fa-file-lines"></i></span><div class="study-focus-copy"><strong>Review your latest summary</strong><small>Open a summary and turn key points into short practice questions.</small></div></li>
+            <li class="study-focus-item"><span class="focus-badge"><i class="fa-solid fa-list-check"></i></span><div class="study-focus-copy"><strong>Practice with a quiz</strong><small>Use your notes and summaries to test what you can recall quickly.</small></div></li>
+        </ul>
+    </article>
+    <article class="overview-panel student-profile-summary">
+        <div class="panel-header compact"><div><span class="eyebrow">My Profile</span><h2>Student Snapshot</h2></div><span class="icon-badge"><i class="fa-solid fa-user-graduate"></i></span></div>
+        <div class="student-profile-details">
+            <div class="detail-row"><span>Name</span><strong id="studentProfileName">-</strong></div>
+            <div class="detail-row"><span>Email</span><strong id="studentProfileEmail">-</strong></div>
+            <div class="detail-row"><span>College</span><strong id="studentProfileCollege">-</strong></div>
+            <div class="detail-row"><span>Department</span><strong id="studentProfileDepartment">-</strong></div>
+            <div class="detail-row"><span>Mobile</span><strong id="studentProfileMobile">-</strong></div>
+            <div class="detail-row"><span>Year</span><strong id="studentProfileYear">-</strong></div>
+        </div>
+    </article>
+</section>
+<section class="overview-panel" style="margin-top:24px;">
+    <div class="panel-header compact"><div><span class="eyebrow">College Materials</span><h2>Materials for your college</h2></div><span class="icon-badge"><i class="fa-solid fa-folder-open"></i></span></div>
+    <p id="sharedMaterialsCollege">Loading college materials...</p>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Filename</th><th>Category</th><th>Uploaded by</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="sharedMaterialsBody"><tr><td colspan="4">Loading materials...</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

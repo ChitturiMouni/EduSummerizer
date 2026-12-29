@@ -1,0 +1,22 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'My Profile / About Me' %}
+{% set student_page_description = 'Student information and academic details' %}
+{% block title %}My Profile | EduSummerizer{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">{% endblock %}
+{% block content %}
+<section class="profile-card">
+    <div class="profile-header">
+        <div class="profile-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+        <div><h3>{{ student.name if student else 'Student' }}</h3><p>{{ student.email if student else '' }}</p></div>
+    </div>
+    <div class="profile-grid">
+        <div class="profile-item"><span class="label">Name</span><strong>{{ student.name if student else '' }}</strong></div>
+        <div class="profile-item"><span class="label">College</span><strong>{{ profile.college if profile else '' }}</strong></div>
+        <div class="profile-item"><span class="label">Department</span><strong>{{ profile.department if profile else '' }}</strong></div>
+        <div class="profile-item"><span class="label">Mobile Number</span><strong>{{ student.mobile if student and student.mobile else '' }}</strong></div>
+        <div class="profile-item"><span class="label">Email</span><strong>{{ student.email if student else '' }}</strong></div>
+        <div class="profile-item"><span class="label">Year</span><strong>{{ profile.year if profile else '' }}</strong></div>
+        <div class="profile-item"><span class="label">Roll Number</span><strong>{{ profile.roll_number if profile and profile.roll_number else 'Not provided' }}</strong></div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'Settings' %}
+{% set student_page_description = 'Manage your profile preferences' %}
+{% block title %}Settings | EduSummerizer{% endblock %}
+{% block content %}
+<div class="dashboard-box">
+    <h2>Profile</h2>
+    <label>Name</label><input type="text" id="profileName" placeholder="Your name">
+    <label>Email</label><input type="email" id="profileEmail" placeholder="Your email">
+    <label>Roll Number</label><input type="text" id="profileRoll" placeholder="Roll number">
+    <label>Department</label><input type="text" id="profileDept" placeholder="Department">
+    <label>Degree / Qualification</label><input type="text" id="profileDegree" placeholder="B.Tech, B.Com, Intermediate">
+    <label>College</label><input type="text" id="profileCollege" placeholder="College">
+    <button id="saveProfileBtn" type="button">Save Profile</button><p id="profileMessage" style="margin-top:10px;"></p>
+</div>
+<div class="dashboard-box">
+    <h2>Security</h2>
+    <label>Current Password</label>
+    <div class="settings-password-field"><input type="password" id="currentPassword" placeholder="Current password"><button type="button" class="settings-password-toggle" id="toggleCurrentPassword" aria-label="Show current password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button></div>
+    <label>New Password</label>
+    <div class="settings-password-field"><input type="password" id="newPassword" placeholder="New password"><button type="button" class="settings-password-toggle" id="toggleNewPassword" aria-label="Show new password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button></div>
+    <button id="changePasswordBtn" type="button">Change Password</button><p id="passwordMessage" style="margin-top:10px;"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student_settings.js') }}"></script>{% endblock %}

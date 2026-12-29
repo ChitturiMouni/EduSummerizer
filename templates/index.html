@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMind | AI-Powered Learning Platform</title>
+    <meta name="description" content="EduMind is an AI-powered educational platform that helps students learn more effectively through smart study tools and helps faculty manage learning activities efficiently.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Homepage CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
+    <nav class="navbar" id="navbar">
+        <a href="#home" class="nav-logo">
+            <i class="fa-solid fa-brain"></i>
+            <span>Edu<b>Mind</b></span>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+            <a href="#home" class="active">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <div class="nav-cta">
+            <a href="/login" class="nav-login">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Login
+            </a>
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =====================================================
+         HERO / HOME SECTION
+    ====================================================== -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                AI-Powered Learning Platform
+            </div>
+
+            <h1>
+                Learn Smarter with
+                <span class="grad-text">Artificial Intelligence</span>
+            </h1>
+
+            <p>
+                EduMind is an AI-powered educational platform that helps students learn more effectively
+                through smart study tools and helps faculty manage learning activities efficiently.
+                Upload any learning material and let AI do the heavy lifting.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary">
+                    <i class="fa-solid fa-rocket"></i>
+                    Get Started
+                </a>
+                <a href="#about" class="btn btn-outline">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Learn More
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="img-wrap">
+                <img src="{{ url_for('static', filename='images/hero.svg') }}" alt="EduMind AI Learning Illustration">
+
+                <div class="float-card fc-1">
+                    <i class="fa-solid fa-file-lines"></i>
+                    AI Summaries
+                </div>
+                <div class="float-card fc-2">
+                    <i class="fa-solid fa-list-check"></i>
+                    Smart Quizzes
+                </div>
+                <div class="float-card fc-3">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Track Progress
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         STATS STRIP
+    ====================================================== -->
+    <div class="stats">
+        <div class="stat-item reveal">
+            <div class="num">50K+</div>
+            <p>Active Students</p>
+        </div>
+        <div class="stat-item reveal reveal-delay-1">
+            <div class="num">10K+</div>
+            <p>Summaries Generated</p>
+        </div>
+        <div class="stat-item reveal reveal-delay-2">
+            <div class="num">15+</div>
+            <p>Supported Formats</p>
+        </div>
+        <div class="stat-item reveal reveal-delay-3">
+            <div class="num">10+</div>
+            <p>Languages</p>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         ABOUT SECTION
+    ====================================================== -->
+    <section class="about" id="about">
+        <div class="section-head reveal">
+            <span class="eyebrow">About EduMind</span>
+            <h2>Revolutionizing the Way You Learn</h2>
+            <p>Bridging the gap between complex study material and clear understanding with the power of AI.</p>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-text reveal">
+                <h2>What is <span>EduMind?</span></h2>
+                <p>
+                    EduMind is an AI-powered educational platform designed to transform how students learn
+                    and how faculty teach. It was developed to address the growing challenge of information
+                    overload in education — where students struggle to process dense textbooks, lengthy PDFs,
+                    and complex video content.
+                </p>
+                <p>
+                    By leveraging advanced artificial intelligence, EduMind automatically summarizes learning
+                    materials, generates quizzes, creates personalized study plans, and provides real-time
+                    progress tracking. It's built for students, faculty, and administrators alike.
+                </p>
+
+                <div class="about-points">
+                    <div class="about-point">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>AI-powered summaries & smart notes</span>
+                    </div>
+                    <div class="about-point">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Multi-format support (PDF, DOCX, PPT, Video)</span>
+                    </div>
+                    <div class="about-point">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Personalized study plans & roadmaps</span>
+                    </div>
+                    <div class="about-point">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Dedicated dashboards for all roles</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-visual reveal reveal-delay-1">
+                <div class="about-card">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <h3>For Students</h3>
+                    <p>Learn faster with AI summaries, quizzes, and personalized study plans.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <h3>For Faculty</h3>
+                    <p>Manage assignments, track student progress, and create engaging content.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <h3>For Admins</h3>
+                    <p>Oversee the entire platform with powerful analytics and management tools.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fa-solid fa-robot"></i>
+                    <h3>AI Assistant</h3>
+                    <p>Get instant answers to your questions with our built-in AI chat assistant.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         FEATURES SECTION
+    ====================================================== -->
+    <section class="features" id="features">
+        <div class="section-head reveal">
+            <span class="eyebrow">Features</span>
+            <h2>Powerful AI Features</h2>
+            <p>Everything students and faculty need in one intelligent platform.</p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card reveal">
+                <div class="icon"><i class="fa-solid fa-file-lines"></i></div>
+                <h3>AI Text Summarization</h3>
+                <p>Convert long, complex documents into clear, concise summaries in seconds.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="icon"><i class="fa-solid fa-file-pdf"></i></div>
+                <h3>PDF, DOCX, PPT & Video Support</h3>
+                <p>Upload PDFs, Word documents, PowerPoint presentations, and video files.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="icon"><i class="fa-brands fa-youtube"></i></div>
+                <h3>YouTube Video Summarization</h3>
+                <p>Paste any YouTube link and get an instant AI-generated summary of the content.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="icon"><i class="fa-solid fa-list-check"></i></div>
+                <h3>Quiz Generation</h3>
+                <p>Automatically generate quizzes from your study material to test your knowledge.</p>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="icon"><i class="fa-solid fa-map"></i></div>
+                <h3>Learning Roadmaps</h3>
+                <p>Get structured learning paths that guide you from beginner to advanced levels.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <h3>Personalized Study Plans</h3>
+                <p>AI creates custom study schedules based on your goals, pace, and available time.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="icon"><i class="fa-solid fa-briefcase"></i></div>
+                <h3>Assignment & Homework Management</h3>
+                <p>Submit, track, and manage assignments and homework all in one place.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="icon"><i class="fa-solid fa-user-graduate"></i></div>
+                <h3>Student Dashboard</h3>
+                <p>A dedicated dashboard for students to access all learning tools and track progress.</p>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+                <h3>Faculty Dashboard</h3>
+                <p>Manage courses, assignments, and student performance from a single interface.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="icon"><i class="fa-solid fa-user-shield"></i></div>
+                <h3>Admin Dashboard</h3>
+                <p>Full platform oversight with user management, analytics, and system controls.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Progress Tracking</h3>
+                <p>Monitor your learning journey with detailed analytics and performance insights.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="icon"><i class="fa-solid fa-download"></i></div>
+                <h3>Download Notes</h3>
+                <p>Download your summaries and notes in PDF, DOCX, PPT, and TXT formats.</p>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="icon"><i class="fa-solid fa-robot"></i></div>
+                <h3>AI Chat Assistant</h3>
+                <p>Ask questions and get instant AI-powered answers about any topic.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="icon"><i class="fa-solid fa-lock"></i></div>
+                <h3>Secure Login</h3>
+                <p>Role-based authentication with email and OTP login options for maximum security.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="icon"><i class="fa-solid fa-mobile-screen"></i></div>
+                <h3>Responsive Design</h3>
+                <p>Access EduMind from any device — desktop, tablet, or mobile — with a seamless experience.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         HOW EDU MIND WORKS
+    ====================================================== -->
+    <section class="how" id="how">
+        <div class="section-head reveal">
+            <span class="eyebrow" style="background:rgba(34,211,238,.15);color:#22d3ee;">How It Works</span>
+            <h2>How EduMind Works</h2>
+            <p>Get started in just four simple steps and experience the power of AI-driven learning.</p>
+        </div>
+
+        <div class="steps">
+            <div class="step reveal">
+                <div class="num"><i class="fa-solid fa-right-to-bracket"></i></div>
+                <h3>Login</h3>
+                <p>Create your free account and log in as a student, faculty member, or admin.</p>
+            </div>
+
+            <div class="step reveal reveal-delay-1">
+                <div class="num"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                <h3>Upload Learning Material</h3>
+                <p>Upload PDFs, DOCX, PPT files, videos, or paste YouTube links and text.</p>
+            </div>
+
+            <div class="step reveal reveal-delay-2">
+                <div class="num"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3>AI Generates Summary & Quiz</h3>
+                <p>Our AI instantly processes your content and generates summaries, notes, and quizzes.</p>
+            </div>
+
+            <div class="step reveal reveal-delay-3">
+                <div class="num"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h3>Learn, Practice & Track Progress</h3>
+                <p>Study the summaries, take quizzes, and monitor your progress with detailed analytics.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         CONTACT SECTION
+    ====================================================== -->
+    <section class="contact" id="contact">
+        <div class="section-head reveal">
+            <span class="eyebrow">Contact Us</span>
+            <h2>Get In Touch</h2>
+            <p>Have questions or need help? Reach out to us anytime — we'd love to hear from you.</p>
+        </div>
+
+        <div class="contact-grid">
+<div class="contact-info reveal">
+                <div class="contact-item">
+                    <i class="fa-solid fa-headset"></i>
+                    <div>
+                        <h4>Support Ticket</h4>
+                        <p>Submit a ticket and our team will respond within 24 hours.</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <div>
+                        <h4>AI Assistant</h4>
+                        <p>Get instant answers to common questions from the AI chat assistant.</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <div>
+                        <h4>FAQs</h4>
+                        <p>Browse the Support Center for quick troubleshooting guides.</p>
+                    </div>
+                </div>
+
+                <div class="socials">
+                    <a href="/support" aria-label="Support"><i class="fa-solid fa-headset"></i></a>
+                    <a href="/contact" aria-label="Contact"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="/features" aria-label="Features"><i class="fa-solid fa-wand-magic-sparkles"></i></a>
+                </div>
+            </div>
+
+            <form class="contact-form reveal reveal-delay-1" id="contactForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cName">Your Name</label>
+                        <input type="text" id="cName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cEmail">Your Email</label>
+                        <input type="email" id="cEmail" placeholder="Enter your email address" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cSubject">Subject</label>
+                    <input type="text" id="cSubject" placeholder="What is this about?">
+                </div>
+
+                <div class="form-group">
+                    <label for="cMessage">Message</label>
+                    <textarea id="cMessage" rows="5" placeholder="Write your message here..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Send Message
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="#home" class="nav-logo">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Edu<b>Mind</b></span>
+                </a>
+                <p>
+                    EduMind is an AI-powered educational platform that helps students learn more effectively
+                    through smart study tools and helps faculty manage learning activities efficiently.
+                </p>
+            </div>
+
+            <div>
+                <h3>Quick Links</h3>
+                <div class="footer-links">
+                    <a href="#home">Home</a>
+                    <a href="#about">About</a>
+                    <a href="#features">Features</a>
+                    <a href="#contact">Contact</a>
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                </div>
+            </div>
+
+<div>
+                <h3>Get Help</h3>
+                <div class="footer-links">
+                    <a href="/contact">Contact</a>
+                    <a href="/support">Support</a>
+                    <a href="/features">Features</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 EduMind. All rights reserved.</p>
+            <p>Made with <i class="fa-solid fa-heart" style="color:#f43f5e;"></i> for education</p>
+        </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Homepage JavaScript -->
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+
+</html>

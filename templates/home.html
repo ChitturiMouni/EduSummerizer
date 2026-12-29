@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSummerizer | AI-Powered Learning Platform</title>
+    <meta name="description" content="EduSummerizer is an AI-powered education platform for smarter summaries, notes, quizzes, and learning resources.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <a href="#home" class="nav-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Edu<b>Summerizer</b></span>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+            <a href="#home" class="active">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+        </div>
+
+        <div class="nav-cta">
+            <select id="language" class="edu-language-control" aria-label="Language"></select>
+            <a href="/login" class="nav-login">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Login
+            </a>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-bg hero-bg-one"></div>
+        <div class="hero-bg hero-bg-two"></div>
+
+        <div class="container hero-layout">
+            <div class="hero-content reveal">
+                <span class="headline-badge">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    AI-Powered Smart Learning
+                </span>
+
+                <h1>EduSummerizer</h1>
+                <h2>AI-Powered Smart Learning &amp; Summarization Platform</h2>
+
+                <p class="hero-copy">
+                    Upload your learning materials, summarize content, create smart notes and quizzes, and learn faster with EduSummerizer.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="/login" class="btn btn-primary">
+                        <i class="fa-solid fa-rocket"></i>
+                        Get Started
+                    </a>
+                    <a href="#about" class="btn btn-secondary">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Learn More
+                    </a>
+                </div>
+
+                <div class="hero-proof">
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Smart Summaries
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Notes &amp; Quizzes
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Learning Resources
+                    </div>
+                </div>
+            </div>
+
+            <aside class="hero-visual reveal">
+                <div class="image-panel">
+                    <img src="{{ url_for('static', filename='images/hero.svg') }}" alt="Education and AI illustration">
+                    <div class="float-card card-one">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <div>
+                            <span class="mini-label">Summary</span>
+                            <strong>AI Generated</strong>
+                        </div>
+                    </div>
+                    <div class="float-card card-two">
+                        <i class="fa-solid fa-list-check"></i>
+                        <div>
+                            <span class="mini-label">Study Kit</span>
+                            <strong>Quizzes Ready</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="about section-pad" id="about">
+        <div class="container about-grid">
+            <div class="section-header reveal">
+                <span class="section-kicker">
+                    <i class="fa-solid fa-circle-question"></i>
+                    About EduSummerizer
+                </span>
+                <h2>Turn learning materials into clarity.</h2>
+                <p>
+                    EduSummerizer is an educational platform that helps students summarize and understand learning materials such as text, PDF, DOC/DOCX, PPT/PPTX, videos, and websites. It can generate summaries, notes, quizzes, and learning resources.
+                </p>
+                <a href="/login" class="text-link">
+                    Explore dashboard <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="about-panel reveal">
+                <div class="about-card">
+                    <div class="icon-wrap">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <div>
+                        <h3>Learning Support</h3>
+                        <p>
+                            From documents to video content, EduSummerizer makes academic resources easier to understand and learn from.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="about-card compact">
+                    <div class="icon-wrap soft">
+                        <i class="fa-solid fa-file-export"></i>
+                    </div>
+                    <div>
+                        <h3>Learning Formats</h3>
+                        <p>Text, PDFs, docs, presentations, videos, and YouTube links.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features section-pad" id="features">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="section-kicker">
+                    <i class="fa-solid fa-layer-group"></i>
+                    Features
+                </span>
+                <h2>Everything your learning workflow needs.</h2>
+            </div>
+
+            <div class="feature-grid">
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-wand-sparkles"></i></span>
+                    <h3>AI Summarization</h3>
+                    <p>Create concise summaries from complex learning material.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-pen-nib"></i></span>
+                    <h3>Smart Notes</h3>
+                    <p>Turn uploaded content into clean, structured notes.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-question-circle"></i></span>
+                    <h3>Quiz Generation</h3>
+                    <p>Generate useful questions to test understanding.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-file-pdf"></i></span>
+                    <h3>PDF/DOC/PPT Support</h3>
+                    <p>Work with documents and presentations across formats.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-house-chimney-user"></i></span>
+                    <h3>Homework &amp; Assignments</h3>
+                    <p>Prepare structured academic assignments faster.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-chart-line"></i></span>
+                    <h3>Progress Tracking</h3>
+                    <p>Monitor your learning activity and outcomes.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-language"></i></span>
+                    <h3>Multi-Language Support</h3>
+                    <p>Support learning resources across different languages.</p>
+                </article>
+
+                <article class="feature-card reveal">
+                    <span class="feature-icon"><i class="fa-solid fa-download"></i></span>
+                    <h3>Download Resources</h3>
+                    <p>Export and reuse your generated academic content.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="how section-pad" id="how-it-works">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="section-kicker">
+                    <i class="fa-solid fa-gears"></i>
+                    How It Works
+                </span>
+                <h2>From upload to learning progress.</h2>
+            </div>
+
+            <div class="steps-grid">
+                <article class="step-card reveal">
+                    <div class="step-index">01</div>
+                    <div class="step-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h3>Upload</h3>
+                    <p>Upload your text, document, PDF, PPT, or video.</p>
+                </article>
+
+                <article class="step-card reveal">
+                    <div class="step-index">02</div>
+                    <div class="step-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                    <h3>Summarize</h3>
+                    <p>EduSummerizer analyzes the content and creates a short summary.</p>
+                </article>
+
+                <article class="step-card reveal">
+                    <div class="step-index">03</div>
+                    <div class="step-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <h3>Learn</h3>
+                    <p>Generate notes, quizzes, and learning resources.</p>
+                </article>
+
+                <article class="step-card reveal">
+                    <div class="step-index">04</div>
+                    <div class="step-icon"><i class="fa-solid fa-download"></i></div>
+                    <h3>Download &amp; Track</h3>
+                    <p>Download your resources and track your learning progress.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-band">
+        <div class="container stats-grid">
+            <article class="stat-item reveal">
+                <span class="stat-number" data-count="500">0+</span>
+                <span class="stat-label">Students</span>
+            </article>
+            <article class="stat-item reveal">
+                <span class="stat-number" data-count="200">0+</span>
+                <span class="stat-label">Resources</span>
+            </article>
+            <article class="stat-item reveal">
+                <span class="stat-number" data-count="5000">0+</span>
+                <span class="stat-label">Summaries</span>
+            </article>
+            <article class="stat-item reveal">
+                <span class="stat-number" data-count="25">0+</span>
+                <span class="stat-label">Subjects</span>
+            </article>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="#home" class="footer-logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>EduSummerizer</span>
+                </a>
+                <p class="footer-copy">AI-powered smart learning and summarization tools for students and educators.</p>
+            </div>
+
+            <div>
+                <h4>Navigation</h4>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#features">Features</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4>Contact</h4>
+                <ul class="footer-links">
+                    <li><a href="mailto:edusummarizer.ai@gmail.com">edusummarizer.ai@gmail.com</a></li>
+                    <li><span class="footer-copy">+91 XXXXX XXXXX</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="container footer-bottom">
+            <span>? 2026 EduSummerizer. All rights reserved.</span>
+        </div>
+    </footer>
+
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/language.js') }}"></script>
+</body>
+</html>

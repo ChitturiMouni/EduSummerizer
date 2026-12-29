@@ -1,0 +1,18 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'Quiz Practice' %}
+{% set student_page_description = 'Generate adaptive quizzes from your summaries.' %}
+{% block title %}Quiz | EduSummerizer{% endblock %}
+{% block content %}
+<section class="dashboard-box">
+    <div class="panel-header compact"><div><span class="eyebrow">Quiz Builder</span><h2>Build a quiz from your latest study summary</h2></div><span class="icon-badge"><i class="fa-solid fa-question"></i></span></div>
+    <label for="summarySelect">Choose a summary</label><select id="summarySelect"></select>
+    <div id="summaryPreview" class="result-box"><p>Select a saved summary to preview the topic content before generating a quiz.</p></div>
+    <div class="form-grid"><div class="form-group"><label for="quizCount">Number of questions</label><input type="number" id="quizCount" value="10" min="1" max="20"></div></div>
+    <button id="generateQuizBtn" class="primary-btn" type="button"><i class="fa-solid fa-rocket"></i> Generate Quiz</button>
+</section>
+<section class="dashboard-box">
+    <div class="panel-header compact"><div><span class="eyebrow">Quiz Output</span><h2>Generated questions</h2></div><span class="icon-badge"><i class="fa-solid fa-clipboard-list"></i></span></div>
+    <div id="quizResult" class="result-box"><p>Your quiz will appear here after generation.</p></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student_quiz.js') }}"></script>{% endblock %}

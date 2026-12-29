@@ -1,0 +1,93 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'Notes Generator' %}
+{% set student_page_description = 'Create concise, exam-ready study material' %}
+{% block title %}Notes Generator | EduSummerizer{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">{% endblock %}
+{% block content %}
+<section class="notes-generator-panel notes-generator-main">
+
+            <div class="notes-generator-heading">
+                <div>
+                    <span class="eyebrow">Study Material</span>
+                    <h1>Generate Notes</h1>
+                    <p>Use text or a course file. Choose marks to control how concise or detailed each answer is.</p>
+                </div>
+                <i class="fa-solid fa-file-pen"></i>
+            </div>
+
+            <form id="notesForm" class="notes-generator-form">
+                <label>Course files<input id="notesFile" type="file" multiple accept=".pdf,.docx,.pptx,.txt,.png,.jpg,.jpeg,.bmp,.tiff,.webp"><small>Select one or more PDF, DOCX, PPTX, TXT, PNG, JPG, BMP, TIFF, or WEBP files.</small></label>
+                <label>Question marks<select id="notesMarks">{% for mark in range(1, 51) %}<option value="{{ mark }}"{% if mark == 5 %} selected{% endif %}>{{ mark }} mark{% if mark != 1 %}s{% endif %}</option>{% endfor %}</select></label>
+                <label>Topics to generate<input id="notesTopicCount" type="number" min="1" max="10000" value="10000" required><small>Enter 1 to 10,000 topics found in your material.</small></label>
+                <label class="notes-checkbox"><input id="notesImages" type="checkbox"> Include Google image references</label>
+                <label class="notes-generator-wide">Text or syllabus content<textarea id="notesText" rows="10" placeholder="Paste a question, lesson, passage, syllabus, formulas, or code..."></textarea></label>
+                <div class="notes-generator-actions notes-generator-wide">
+                    <button type="submit" class="primary-btn"><i class="fa-solid fa-file-lines"></i> Generate Notes</button>
+                    <button type="button" class="secondary-btn" id="studyPackButton"><i class="fa-solid fa-diagram-project"></i> Build Study Pack</button>
+                </div>
+            </form>
+            <p id="notesStatus" class="workspace-status" role="status"></p>
+            <pre id="notesResult" class="workspace-result" hidden></pre>
+            <div id="notesDownloads" class="notes-downloads" hidden>
+                <a id="downloadDocx" class="secondary-btn" href="#"><i class="fa-solid fa-file-word"></i> Download DOCX</a>
+                <a id="downloadTxt" class="secondary-btn" href="#"><i class="fa-solid fa-file-lines"></i> Download TXT</a>
+            </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const notesForm = document.getElementById('notesForm');
+        const studyPackButton = document.getElementById('studyPackButton');
+        const notesStatus = document.getElementById('notesStatus');
+        const notesResult = document.getElementById('notesResult');
+        const notesFile = document.getElementById('notesFile');
+        const notesDownloads = document.getElementById('notesDownloads');
+        const downloadDocx = document.getElementById('downloadDocx');
+        const downloadTxt = document.getElementById('downloadTxt');
+
+        async function generateNotes(mode) {
+            const title = 'Study Notes';
+            const text = document.getElementById('notesText').value.trim();
+            const marks = document.getElementById('notesMarks').value;
+            const topicCount = document.getElementById('notesTopicCount').value;
+            const includeImages = document.getElementById('notesImages').checked;
+            const files = Array.from(notesFile.files);
+            const language = document.getElementById('language')?.value || 'en';
+            notesStatus.textContent = mode === 'pack' ? 'Building study pack...' : 'Generating notes...';
+            notesResult.hidden = true;
+            try {
+                let response;
+                if (files.length) {
+                    const formData = new FormData();
+                    files.forEach(function (file) { formData.append('file', file); });
+                    formData.append('marks', marks);
+                    formData.append('language', language);
+                    formData.append('topic_count', topicCount);
+                    formData.append('include_images', includeImages ? 'true' : 'false');
+                    const fileEndpoint = mode === 'pack' ? '/api/study-pack/generate' : '/api/notes/file';
+                    response = await fetch(fileEndpoint, { method: 'POST', credentials: 'include', body: formData });
+                } else {
+                    if (!text) throw new Error('Paste text or choose a course file first.');
+                    const endpoint = mode === 'pack' ? '/api/study-pack/generate' : '/api/notes/text';
+                    response = await fetch(endpoint, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, text, marks, language, topic_count: topicCount, include_images: includeImages, questions: 8 }) });
+                }
+                const data = await response.json();
+                if (!response.ok || !data.success) throw new Error(data.message || 'Could not generate notes.');
+                notesResult.textContent = data.notes || data.generated_notes || '';
+                notesResult.hidden = false;
+                notesDownloads.hidden = !data.notes_id;
+                if (data.notes_id) {
+                    downloadDocx.href = '/api/notes/export/docx/' + data.notes_id;
+                    downloadTxt.href = '/api/notes/export/txt/' + data.notes_id;
+                }
+                notesStatus.textContent = mode === 'pack' ? 'Study pack saved.' : 'Notes saved to My Notes.';
+                window.setTimeout(function () { window.location.assign('/student/notes'); }, 500);
+            } catch (error) {
+                notesStatus.textContent = error.message;
+            }
+        }
+
+        notesForm.addEventListener('submit', function (event) { event.preventDefault(); generateNotes('notes'); });
+        studyPackButton.addEventListener('click', function () { generateNotes('pack'); });
+    </script>
+{% endblock %}

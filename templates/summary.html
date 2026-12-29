@@ -1,0 +1,405 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'AI Summarizer' %}
+{% set student_page_description = 'Turn your study material into concise summaries.' %}
+{% block title %}AI Summarizer | EduSummerizer{% endblock %}
+{% block content %}
+<style>
+        .summary-page {
+            padding: 30px 0 40px;
+        }
+
+        .summary-intro {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+        }
+
+        .summary-intro h1 {
+            margin: 0;
+            font-size: clamp(2rem, 2vw, 2.8rem);
+        }
+
+        .summary-intro p {
+            margin: 8px 0 0;
+            color: #53627c;
+            line-height: 1.7;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .summary-panel {
+            background: #ffffff;
+            border: 1px solid #dfe4ee;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .summary-result {
+            grid-column: 1 / -1;
+        }
+
+        .summary-panel h2 {
+            font-size: 1.1rem;
+            margin: 0;
+            color: #0f172a;
+        }
+
+        .summary-panel label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #334155;
+        }
+
+        .summary-panel input[type="file"],
+        .summary-panel textarea,
+        .summary-panel select {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px 16px;
+            background: #f8fafc;
+            color: #0f172a;
+            font: inherit;
+        }
+
+        .summary-panel textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .summary-panel select {
+            max-width: 260px;
+        }
+
+        .summary-panel .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            color: #64748b;
+            font-size: 0.78rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .summary-panel .divider::before,
+        .summary-panel .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .summary-panel .result-box {
+            min-height: 180px;
+            border-radius: 18px;
+            padding: 22px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-panel .result-box p,
+        .summary-panel .result-box pre {
+            margin: 0;
+            line-height: 1.75;
+            font-size: 0.98rem;
+            white-space: pre-wrap;
+        }
+
+        .download-controls,
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .download-controls select {
+            width: 160px;
+        }
+
+        .summary-result .result-box[contenteditable="true"] {
+            outline: none;
+            cursor: text;
+        }
+
+        .summary-result .result-box[contenteditable="true"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .summary-result .copy-summary {
+            align-self: center;
+            min-width: 160px;
+        }
+
+        .summary-panel .primary-btn {
+            width: auto;
+            min-width: 180px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            box-shadow: none;
+        }
+
+        .summary-panel .summary-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .summary-input .summary-actions {
+            justify-content: flex-start;
+        }
+
+        @media (max-width: 1000px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .summary-intro {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .summary-panel {
+                padding: 22px;
+            }
+
+            .summary-panel input[type="file"],
+            .summary-panel textarea,
+            .summary-panel select {
+                padding: 12px 14px;
+            }
+
+            .download-controls,
+            .form-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+    <main class="page-content summary-page">
+            <section class="container">
+            <div class="summary-intro">
+                <h1>AI Summarizer</h1>
+                <p>Upload PDF, DOCX, PPT, Excel, Image, Website or YouTube video to create fast, accurate summaries.</p>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-panel summary-input">
+                    <h2>File Summarization</h2>
+
+                    <div class="input-group">
+                        <label for="summaryFile">Choose File</label>
+                        <input type="file" id="summaryFile">
+                        <label for="fileSummaryLanguage">Language</label>
+                        <select id="fileSummaryLanguage" data-language-select>
+                        </select>
+                        <button id="uploadSummaryBtn" class="primary-btn">Upload & Summarize</button>
+                    </div>
+                </div>
+
+                <div class="summary-panel summary-text-input">
+                    <h2>Text Summarization</h2>
+                    <div class="input-group">
+                        <label for="summaryText">Paste your text here</label>
+                        <textarea id="summaryText" rows="8" placeholder="Paste the text you want summarized"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="summaryLanguage">Language</label>
+                        <select id="summaryLanguage" data-language-select>
+                        </select>
+                    </div>
+
+                    <div class="summary-actions">
+                        <button type="button" id="generateSummaryBtn" class="primary-btn">Summarize</button>
+                    </div>
+                </div>
+
+                <div class="summary-panel summary-result">
+                    <h2>Summary Result</h2>
+                    <div id="summaryResult" class="result-box" contenteditable="true" role="textbox" aria-label="Editable summary">
+                        <p>Your summary will appear here.</p>
+                    </div>
+                    <button id="copySummaryBtn" class="primary-btn copy-summary" type="button">
+                        <i class="fa-regular fa-copy"></i> Copy Summary
+                    </button>
+                    <div class="download-controls">
+                        <select id="downloadFormat">
+                            <option value="txt">TXT</option>
+                            <option value="pdf">PDF</option>
+                            <option value="docx">DOCX</option>
+                            <option value="json">JSON</option>
+                        </select>
+                        <button id="downloadSummaryBtn" class="primary-btn">Download Summary</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+{% endblock %}
+{% block scripts %}
+    <script>
+        const summaryLanguageMap = {
+            'en': 'English',
+            'te': 'Telugu',
+            'hi': 'Hindi',
+            'ta': 'Tamil',
+            'kn': 'Kannada',
+            'ml': 'Malayalam',
+            'mr': 'Marathi'
+        };
+
+        function syncSummaryLanguages(language) {
+            ['summaryLanguage', 'fileSummaryLanguage'].forEach(id => {
+                const select = document.getElementById(id);
+                if (select && summaryLanguageMap[language]) select.value = language;
+            });
+        }
+
+        syncSummaryLanguages(localStorage.getItem('edu_language') || 'en');
+        window.addEventListener('edu-language-changed', event => syncSummaryLanguages(event.detail));
+
+        async function summarizeText() {
+            const title = 'Topic Summary';
+            const text = document.getElementById('summaryText').value.trim();
+            const language = document.getElementById('summaryLanguage').value;
+            const result = document.getElementById('summaryResult');
+
+            if (!text) {
+                result.innerHTML = '<p class="error">Please enter text to summarize.</p>';
+                return;
+            }
+
+            result.innerHTML = '<p>Generating summary...</p>';
+
+            try {
+                const response = await fetch('/api/summarize/text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, text, language })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to generate summary');
+                }
+
+                const summaryText = data.summary || '';
+                result.textContent = summaryText;
+                window.currentSummaryId = data.summary_id;
+
+            } catch (error) {
+                result.innerHTML = `<p class="error">${error.message}</p>`;
+            }
+        }
+
+        document.getElementById('generateSummaryBtn').addEventListener('click', summarizeText);
+
+        document.getElementById('uploadSummaryBtn').addEventListener('click', async function () {
+            const file = document.getElementById('summaryFile').files[0];
+            const result = document.getElementById('summaryResult');
+            if (!file) {
+                result.innerHTML = '<p class="error">Please choose a file to upload.</p>';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('language', document.getElementById('fileSummaryLanguage').value);
+
+            const ext = file.name.split('.').pop().toLowerCase();
+            let endpoint = '/api/summarize/text';
+            if (ext === 'pdf') endpoint = '/api/summarize/pdf';
+            else if (ext === 'docx') endpoint = '/api/summarize/docx';
+            else if (ext === 'pptx' || ext === 'ppt') endpoint = '/api/summarize/pptx';
+            else if (ext === 'txt') endpoint = '/api/summarize/txt';
+            else if (['png', 'jpg', 'jpeg', 'bmp', 'tiff', 'webp'].includes(ext)) endpoint = '/api/summarize/image';
+            else {
+                result.innerHTML = '<p class="error">Unsupported file type.</p>';
+                return;
+            }
+
+            result.innerHTML = '<p>Uploading and summarizing...</p>';
+
+            try {
+                const response = await fetch(endpoint, { method: 'POST', body: formData });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Summarization failed');
+
+                result.textContent = data.summary || 'No summary was generated.';
+                window.currentSummaryId = data.summary_id;
+            } catch (error) {
+                result.innerHTML = `<p class="error">${error.message}</p>`;
+            }
+        });
+
+        document.getElementById('downloadSummaryBtn').addEventListener('click', function () {
+            if (!window.currentSummaryId) {
+                alert('No summary to download yet.');
+                return;
+            }
+
+            const format = document.getElementById('downloadFormat').value || 'txt';
+            const supported = ['txt', 'pdf', 'docx', 'json'];
+            if (!supported.includes(format)) {
+                alert('Unsupported download format.');
+                return;
+            }
+
+            saveEditedSummary().then(() => {
+                window.open('/api/export/' + format + '/' + window.currentSummaryId, '_blank');
+            });
+        });
+
+        async function saveEditedSummary() {
+            const result = document.getElementById('summaryResult');
+            const response = await fetch('/api/summaries/' + window.currentSummaryId, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ summary: result.innerText.trim() })
+            });
+            if (!response.ok) {
+                throw new Error('Could not save summary edits.');
+            }
+        }
+
+        document.getElementById('copySummaryBtn').addEventListener('click', async function () {
+            const result = document.getElementById('summaryResult');
+            const text = result.innerText.trim();
+            if (!text || text === 'Your summary will appear here.') return;
+
+            try {
+                await navigator.clipboard.writeText(text);
+                await saveEditedSummary();
+                this.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Summary';
+                }, 1500);
+            } catch (error) {
+                alert(error.message || 'Could not copy summary.');
+            }
+        });
+
+    </script>
+{% endblock %}

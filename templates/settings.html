@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings | EduSummerizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><i class="fa-solid fa-graduation-cap"></i><span>EduSummerizer</span></div>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/features">Features</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+        </nav>
+        <div class="nav-buttons">
+            <a href="/login" class="login-btn">Login</a>
+            <a href="/register" class="register-btn">Register</a>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <section class="settings-page">
+            <h1>Account Settings</h1>
+            <p>Manage profile preferences and notification settings.</p>
+
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <h2>Profile</h2>
+                    <p>Update your name, email, and preferred role settings.</p>
+                    <button class="secondary-btn" disabled>Update profile</button>
+                </div>
+                <div class="settings-card">
+                    <h2>Notifications</h2>
+                    <p>Control email notifications and app alerts.</p>
+                    <button class="secondary-btn" disabled>Manage notifications</button>
+                </div>
+                <div class="settings-card">
+                    <h2>Security</h2>
+                    <p>Change password or enable two-factor authentication.</p>
+                    <button class="secondary-btn" disabled>Security settings</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

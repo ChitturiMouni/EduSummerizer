@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | EduSummerizer</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<!-- Login CSS -->
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/login.css') }}">
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- ======================================
+                LEFT PANEL
+    ======================================= -->
+
+    <div class="left-panel">
+
+        <div class="overlay">
+
+            <h1>
+                <i class="fa-solid fa-graduation-cap"></i>
+                EduSummerizer
+            </h1>
+
+            <h2>
+                Learn Smarter with AI
+            </h2>
+
+            <p>
+
+                Upload PDFs, PPTs, DOCX, Excel, Images,
+                Flowcharts, Videos, YouTube links and Websites.
+
+                Instantly generate AI-powered summaries,
+                notes, quizzes and educational explanations.
+
+            </p>
+
+            <div class="feature-list">
+
+                <div class="item">
+
+                    <i class="fa-solid fa-file-lines"></i>
+
+                    <span>
+                        AI Text Summarizer
+                    </span>
+
+                </div>
+
+                <div class="item">
+
+                    <i class="fa-solid fa-book-open"></i>
+
+                    <span>
+                        Smart Notes Generator
+                    </span>
+
+                </div>
+
+                <div class="item">
+
+                    <i class="fa-solid fa-language"></i>
+
+                    <span>
+                        Multi-Language Support
+                    </span>
+
+                </div>
+
+                <div class="item">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    <span>
+                        Student Performance
+                    </span>
+
+                </div>
+
+                <div class="item">
+
+                    <i class="fa-solid fa-robot"></i>
+
+                    <span>
+                        Educational AI Chatbot
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================
+                RIGHT PANEL
+    ======================================= -->
+
+    <div class="right-panel">
+
+        <div class="login-box">
+
+            <h2>
+                Welcome Back 👋
+            </h2>
+
+<p>
+
+                Login to continue your AI-powered learning.
+
+            </p>
+
+            <!-- Server error message (non-JS fallback) -->
+
+{% if error %}
+
+                <div class="login-message error" style="position:static;margin-bottom:20px;transform:none;animation:none;">
+
+                    {{ error }}
+
+                </div>
+
+            {% endif %}
+
+            <!-- ROLE -->
+
+            <div class="role-select">
+
+                <button
+                    type="button"
+                    class="role active"
+                    data-role="student">
+
+                    Student
+
+                </button>
+
+<button
+                    type="button"
+                    class="role"
+                    data-role="faculty">
+
+                    Faculty
+
+                </button>
+
+
+
+            </div>
+
+            <!-- ======================================
+                    EMAIL LOGIN FORM
+            ======================================= -->
+
+            <form id="emailLogin" action="/login" method="POST" autocomplete="off" novalidate>
+
+                <!-- Selected Role -->
+                <input
+                    type="hidden"
+                    id="role"
+                    name="role"
+                    value="student">
+
+                <!-- Email -->
+
+                <div class="input-box">
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter Email Address"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required>
+
+                </div>
+
+                <!-- Password -->
+
+                <div class="input-box">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter Password"
+                        autocomplete="new-password"
+                        required>
+
+                    <span id="togglePassword">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </span>
+
+                </div>
+
+                <!-- Options -->
+
+                <div class="options">
+
+                    <label>
+
+                        <input
+                            type="checkbox"
+                            name="remember">
+
+                        Remember Me
+
+                    </label>
+
+                </div>
+
+                <!-- Login -->
+
+                <button
+                    type="submit"
+                    class="login-btn">
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
+
+                    Login
+
+                </button>
+
+            </form>
+
+            <!-- Register -->
+
+            <div class="register-link">
+
+                Don't have an account?
+
+                <a href="/register">
+
+                    Register
+
+                </a>
+
+            </div>
+
+            <!-- Home -->
+
+            <div class="home-link">
+
+                <a href="/">
+
+                    ← Back to Home
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Login JS -->
+
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+
+</body>
+
+</html>

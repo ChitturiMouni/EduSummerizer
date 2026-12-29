@@ -1,0 +1,12 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'My Notes' %}
+{% set student_page_description = 'Your saved study notes' %}
+{% block title %}My Notes | EduSummerizer{% endblock %}
+{% block content %}
+<div class="dashboard-box">
+    <div id="notesList"><p>Loading your notes...</p></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/student_notes.js') }}"></script>
+{% endblock %}

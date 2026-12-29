@@ -1,0 +1,19 @@
+<div class="sidebar">
+    <div class="logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>EduSummerizer</span>
+    </div>
+    <ul>
+        <li class="{% if request.endpoint == 'student_dashboard' %}active{% endif %}"><a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+        <li class="{% if request.endpoint == 'student_summarizer_page' %}active{% endif %}"><a href="{{ url_for('student_summarizer_page') }}" class="sidebar-link"><i class="fa-solid fa-brain"></i><span>AI Summarizer</span></a></li>
+        <li class="{% if request.endpoint == 'student_summaries_page' %}active{% endif %}"><a href="{{ url_for('student_summaries_page') }}" class="sidebar-link"><i class="fa-solid fa-file-lines"></i><span>My Summaries</span></a></li>
+        <li class="{% if request.endpoint == 'student_notes_page' %}active{% endif %}"><a href="{{ url_for('student_notes_page') }}" class="sidebar-link"><i class="fa-solid fa-book"></i><span>My Notes</span></a></li>
+        <li class="{% if request.endpoint == 'student_syllabus_explanation_page' %}active{% endif %}"><a href="{{ url_for('student_syllabus_explanation_page') }}" class="sidebar-link"><i class="fa-solid fa-lightbulb"></i><span>Syllabus Explanation</span></a></li>
+        <li class="{% if request.endpoint == 'student_quiz_page' %}active{% endif %}"><a href="{{ url_for('student_quiz_page') }}" class="sidebar-link"><i class="fa-solid fa-list-check"></i><span>Quiz</span></a></li>
+        <li><a href="#" class="sidebar-link assistant-nav-link"><i class="fa-solid fa-robot"></i><span>AI Tutor</span></a></li>
+        <li class="{% if request.endpoint == 'student_settings_page' %}active{% endif %}"><a href="{{ url_for('student_settings_page') }}" class="sidebar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+    </ul>
+    <div class="logout">
+        <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+    </div>
+</div>

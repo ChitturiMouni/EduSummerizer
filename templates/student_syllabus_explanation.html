@@ -1,0 +1,22 @@
+{% extends 'student_base.html' %}
+{% set student_page_title = 'Syllabus Explanation' %}
+{% set student_page_description = 'Turn one syllabus topic into a complete study guide.' %}
+{% block title %}Syllabus Explanation | EduSummerizer{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/syllabus_explanation.css') }}">{% endblock %}
+{% block content %}
+<section class="syllabus-explanation-layout">
+<form id="syllabusExplanationForm" class="dashboard-box explanation-form">
+<div class="panel-header compact"><div><span class="eyebrow">Deep study</span><h1>Explain a syllabus topic</h1></div><span class="icon-badge"><i class="fa-solid fa-lightbulb"></i></span></div>
+<label for="syllabusTopic">Syllabus topic or question</label><textarea id="syllabusTopic" rows="5" placeholder="e.g. Explain photosynthesis, including its stages" required></textarea>
+<label for="explanationLanguage">Output language</label><select id="explanationLanguage" data-language-select aria-label="Output language"></select>
+<p class="field-help">Enter one topic for a focused explanation, or upload source material below.</p><div class="file-divider"><span>Or upload source material</span></div>
+<label for="explanationFile">PDF, DOC, DOCX, or image</label><input id="explanationFile" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.bmp,.tiff,.webp">
+<button id="uploadExplanationFile" class="primary-btn secondary-action" type="button"><i class="fa-solid fa-file-arrow-up"></i> Generate from file</button><p id="fileExplanationStatus" role="status"></p>
+<button class="primary-btn" type="submit"><i class="fa-solid fa-wand-magic-sparkles"></i> Get complete explanation</button><p id="explanationStatus" role="status"></p>
+</form>
+<article class="dashboard-box explanation-result"><div class="panel-header compact"><div><span class="eyebrow">Generated study guide</span><h2>Topic explanation</h2></div><i class="fa-solid fa-book-open result-icon"></i></div>
+<div id="explanationOutput" class="explanation-canvas" contenteditable="true" role="textbox" aria-label="Editable topic explanation"><p class="empty-explanation">Your structured explanation will appear here.</p></div>
+<div class="explanation-actions"><button id="copyExplanation" class="primary-btn" type="button"><i class="fa-regular fa-copy"></i> Copy</button><select id="explanationDownloadFormat" aria-label="Download format"><option value="txt">TXT</option><option value="pdf">PDF</option><option value="docx">DOCX</option><option value="json">JSON</option></select><button id="downloadExplanation" class="primary-btn" type="button"><i class="fa-solid fa-download"></i> Download</button><button id="clearExplanation" class="secondary-action" type="button"><i class="fa-solid fa-eraser"></i> Clear</button></div>
+</article></section>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script><script src="{{ url_for('static', filename='js/student_syllabus_explanation.js') }}"></script>{% endblock %}

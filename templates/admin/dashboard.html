@@ -1,0 +1,534 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | EduSummerizer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- ========================= -->
+    <!-- Sidebar -->
+    <!-- ========================= -->
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>EduSummerizer</span>
+        </div>
+
+        <ul class="menu">
+            <li class="active" data-section="dashboard">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </li>
+            <li data-section="students">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>Students</span>
+            </li>
+            <li data-section="faculty">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span>Faculty</span>
+            </li>
+            <li data-section="studentLogins">
+                <i class="fa-solid fa-user-check"></i>
+                <span>Student Login Emails</span>
+            </li>
+            <li data-section="facultyLogins">
+                <i class="fa-solid fa-id-badge"></i>
+                <span>Faculty Login Emails</span>
+            </li>
+            <li data-section="blockedStudent">
+                <i class="fa-solid fa-user-lock"></i>
+                <span>Blocked Students</span>
+            </li>
+            <li data-section="blockedFaculty">
+                <i class="fa-solid fa-user-lock"></i>
+                <span>Blocked Faculty</span>
+            </li>
+            <li data-section="materials">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Learning Materials</span>
+            </li>
+            <li data-section="summaries">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Summaries</span>
+            </li>
+            <li data-section="quizzes">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Quizzes</span>
+            </li>
+            <li data-section="performance">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Performance</span>
+            </li>
+            <li data-section="reports">
+                <i class="fa-solid fa-file-report"></i>
+                <span>Reports</span>
+            </li>
+            <li data-section="activity">
+                <i class="fa-solid fa-bolt"></i>
+                <span>System Activity</span>
+            </li>
+            <li data-section="settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <a href="/" class="home-link">
+                <i class="fa-solid fa-house"></i>
+                Visit Site
+            </a>
+            <a href="/logout" class="logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- ========================= -->
+    <!-- Main Content -->
+    <!-- ========================= -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" type="button" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div>
+                <h2 id="welcomeTitle">Welcome {{ session.get('user_name', 'Admin') }} 🛡️</h2>
+                <p>Manage students, faculty, content and platform analytics.</p>
+            </div>
+            <div class="top-actions">
+                <span id="liveClock"></span>
+                <button id="darkMode" title="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================= -->
+        <!-- DASHBOARD SECTION -->
+        <!-- ========================= -->
+
+        <section class="section active" id="dashboardSection">
+            <div class="cards">
+                <div class="card" onclick="goToSection('students')">
+                    <div class="card-icon blue"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div class="card-content">
+                        <h3 id="statStudents">0</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+                <div class="card" onclick="goToSection('faculty')">
+                    <div class="card-icon green"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div class="card-content">
+                        <h3 id="statFaculty">0</h3>
+                        <p>Total Faculty</p>
+                    </div>
+                </div>
+                <div class="card" onclick="goToSection('summaries')">
+                    <div class="card-icon orange"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="card-content">
+                        <h3 id="statSummaries">0</h3>
+                        <p>Total Summaries</p>
+                    </div>
+                </div>
+                <div class="card" onclick="goToSection('quizzes')">
+                    <div class="card-icon purple"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="card-content">
+                        <h3 id="statQuizzes">0</h3>
+                        <p>Total Quizzes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cards">
+                <div class="card" onclick="goToSection('activity')">
+                    <div class="card-icon teal"><i class="fa-solid fa-users"></i></div>
+                    <div class="card-content">
+                        <h3 id="statActive">0</h3>
+                        <p>Active Users</p>
+                    </div>
+                </div>
+                <div class="card" onclick="goToSection('performance')">
+                    <div class="card-icon red"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div class="card-content">
+                        <h3 id="statAvgProgress">0%</h3>
+                        <p>Average Progress</p>
+                    </div>
+                </div>
+                <div class="card" onclick="goToSection('materials')">
+                    <div class="card-icon indigo"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <div class="card-content">
+                        <h3 id="statMaterials">0</h3>
+                        <p>Learning Materials</p>
+                    </div>
+                </div>
+                <div class="card" onclick="alert('Total Notes: ' + document.getElementById('statNotes').textContent)">
+                    <div class="card-icon cyan"><i class="fa-solid fa-book-open"></i></div>
+                    <div class="card-content">
+                        <h3 id="statNotes">0</h3>
+                        <p>Total Notes</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- STUDENTS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="studentsSection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>Students</h2>
+                    <div class="table-actions">
+                        <input type="text" id="studentSearch" placeholder="Search students..." class="search-input">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th>Progress</th>
+                                <th>Score</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsBody">
+                            <tr><td colspan="7">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- FACULTY SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="facultySection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>Faculty</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+<thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Designation</th>
+                                <th>Joined</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyBody">
+                            <tr><td colspan="5">Loading faculty...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="studentLoginsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Student Login Emails</h2></div>
+                <div class="table-responsive"><table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Last Login</th></tr></thead>
+                    <tbody id="studentLoginsBody"><tr><td colspan="4">Loading student accounts...</td></tr></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <section class="section" id="facultyLoginsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Faculty Login Emails</h2></div>
+                <div class="table-responsive"><table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Last Login</th></tr></thead>
+                    <tbody id="facultyLoginsBody"><tr><td colspan="4">Loading faculty accounts...</td></tr></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <section class="section" id="blockedFacultySection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Blocked Faculty</h2></div>
+                <div class="table-responsive"><table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Failed Attempts</th><th>Action</th></tr></thead>
+                    <tbody id="blockedFacultyBody"><tr><td colspan="5">Loading blocked accounts...</td></tr></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <section class="section" id="blockedStudentSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Blocked Students</h2></div>
+                <div class="table-responsive"><table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Failed Attempts</th><th>Action</th></tr></thead>
+                    <tbody id="blockedStudentBody"><tr><td colspan="5">Loading blocked students...</td></tr></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- MATERIALS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="materialsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Share Learning Material</h2></div>
+                <div class="form-grid">
+                    <div class="form-group"><label for="adminMaterialCollege">College</label><select id="adminMaterialCollege"><option value="">Select registered college</option></select></div>
+                    <div class="form-group"><label for="adminMaterialCategory">Category</label><input id="adminMaterialCategory" value="admin material"></div>
+                    <div class="form-group"><label for="adminMaterialFile">File</label><input type="file" id="adminMaterialFile"></div>
+                </div>
+                <button class="primary-btn" id="adminMaterialUpload"><i class="fa-solid fa-upload"></i> Upload for selected college</button>
+            </div>
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Learning Materials</h2></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Source</th>
+                                <th>College</th>
+                                <th>Uploaded</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materialsBody">
+                            <tr><td colspan="6">Loading materials...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- SUMMARIES SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="summariesSection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>All Summaries</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Owner</th>
+                                <th>Language</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summariesBody">
+                            <tr><td colspan="4">Loading summaries...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- QUIZZES SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="quizzesSection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>Quizzes</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Questions</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quizzesBody">
+                            <tr><td colspan="4">Loading quizzes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- PERFORMANCE SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="performanceSection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>Student Performance</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Progress</th>
+                                <th>Score</th>
+                                <th>Completed Tasks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="performanceBody">
+                            <tr><td colspan="5">Loading performance...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- REPORTS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="reportsSection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>System Reports</h2>
+                </div>
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon blue"><i class="fa-solid fa-user-graduate"></i></div>
+                        <div class="card-content">
+                            <h3 id="repStudents">0</h3>
+                            <p>Students</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        <div class="card-content">
+                            <h3 id="repFaculty">0</h3>
+                            <p>Faculty</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon orange"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <div class="card-content">
+                            <h3 id="repUploads">0</h3>
+                            <p>Uploads</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple"><i class="fa-solid fa-book-open"></i></div>
+                        <div class="card-content">
+                            <h3 id="repNotes">0</h3>
+                            <p>Notes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon teal"><i class="fa-solid fa-file-lines"></i></div>
+                        <div class="card-content">
+                            <h3 id="repSummaries">0</h3>
+                            <p>Summaries</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon red"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="card-content">
+                            <h3 id="repQuizzes">0</h3>
+                            <p>Quizzes</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon indigo"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="card-content">
+                            <h3 id="repAttendance">0</h3>
+                            <p>Attendance</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon cyan"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="card-content">
+                            <h3 id="repActivity">0</h3>
+                            <p>Activity Logs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- ACTIVITY SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="activitySection">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <h2>System Activity</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Type</th>
+                                <th>Detail</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityBody">
+                            <tr><td colspan="4">Loading activity...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- SETTINGS SECTION -->
+        <!-- ========================= -->
+
+        <section class="section" id="settingsSection">
+            <div class="dashboard-box">
+                <div class="box-header"><h2>Admin Settings</h2></div>
+                <div class="profile-card">
+                    <i class="fa-solid fa-user-shield profile-icon"></i>
+                    <h3 id="profileName">Administrator</h3>
+                    <p id="profileEmail">admin@edusummerizer.com</p>
+                    <p id="profileRole">Admin</p>
+                    <p id="profileJoined"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<div id="toastContainer"></div>
+<div id="pageLoader"><div class="loader"></div></div>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+</body>
+</html>

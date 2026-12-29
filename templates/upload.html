@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Upload | EduSummerizer</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+	{% include 'student_sidebar.html' %}
+
+	<main class="main">
+		{% set student_page_title = 'Upload Materials' %}
+		{% set student_page_description = 'Upload learning material to create a summary.' %}
+		{% include 'student_header.html' %}
+		<section class="dashboard-box upload-page-content">
+		<h1>Upload a File</h1>
+		<p>Select a file (PDF, DOCX, PPTX, TXT, image) to upload and summarize.</p>
+
+		<form id="uploadForm">
+			<input type="file" id="fileInput" name="file" required />
+			<button type="submit" class="primary-btn">Upload</button>
+		</form>
+
+		<div id="result" style="margin-top:20px;"></div>
+		</section>
+	</main>
+
+	<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+	<script src="{{ url_for('static', filename='js/language.js') }}"></script>
+	<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+
+	<script>
+		const form = document.getElementById('uploadForm');
+		const fileInput = document.getElementById('fileInput');
+		const result = document.getElementById('result');
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			result.textContent = 'Uploading...';
+			const file = fileInput.files[0];
+			if (!file) return result.textContent = 'No file selected';
+
+			try {
+				const fd = new FormData();
+				fd.append('file', file);
+
+				result.textContent = 'Reading file and requesting summary...';
+
+				// Try to summarize directly depending on extension
+				const ext = file.name.split('.').pop().toLowerCase();
+				let summariseUrl = null;
+				if (ext === 'pdf') summariseUrl = '/api/summarize/pdf';
+				if (ext === 'docx') summariseUrl = '/api/summarize/docx';
+				if (ext === 'pptx') summariseUrl = '/api/summarize/pptx';
+				if (ext === 'txt') summariseUrl = '/api/summarize/txt';
+				if (['png','jpg','jpeg','bmp','webp','tiff'].includes(ext)) summariseUrl = '/api/summarize/image';
+
+				if (summariseUrl) {
+					const fd2 = new FormData();
+					fd2.append('file', file);
+					fd2.append('language', localStorage.getItem('edu_language') || 'en');
+					const sresp = await fetch(summariseUrl, { method: 'POST', body: fd2 });
+					const sjson = await sresp.json();
+					if (!sresp.ok) throw new Error(sjson.message || 'Summarization failed');
+					const heading = document.createElement('h3');
+					heading.textContent = 'Summary';
+					const summary = document.createElement('pre');
+					summary.style.whiteSpace = 'pre-wrap';
+					summary.textContent = sjson.summary || sjson.data?.summary || JSON.stringify(sjson);
+					result.replaceChildren(heading, summary);
+				} else {
+					result.innerHTML += '<br>No summarizer available for this file type.';
+				}
+
+			} catch (err) {
+				result.innerHTML = '<span style="color:red">' + (err.message || err) + '</span>';
+			}
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+.syllabus-explanation-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+    gap: 24px;
+    padding: 32px clamp(20px, 4vw, 56px);
+}
+
+.explanation-form,
+.explanation-result {
+    min-width: 0;
+}
+
+.explanation-form h1 {
+    margin: 6px 0 0;
+    font-size: 1.45rem;
+}
+
+.explanation-form textarea,
+.explanation-form select {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 13px 14px;
+    font: inherit;
+    color: #0f172a;
+    background: #f8fafc;
+}
+
+.explanation-form textarea {
+    resize: vertical;
+}
+
+.explanation-form label {
+    display: block;
+    font-weight: 600;
+    color: #334155;
+}
+
+.field-help {
+    margin: -8px 0 18px;
+    color: #64748b;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.explanation-form .primary-btn {
+    width: 100%;
+}
+
+#explanationStatus {
+    min-height: 24px;
+    color: #53627c;
+}
+
+.explanation-canvas {
+    margin: 0;
+    min-height: 480px;
+    overflow-wrap: anywhere;
+    color: #172033;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 22%);
+    border: 1px solid #dbe5f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.explanation-canvas:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.explanation-canvas h3 {
+    margin: 24px 0 8px;
+    color: #12345b;
+    font-size: 1.18rem;
+    letter-spacing: 0;
+}
+
+.explanation-canvas h3:first-child {
+    margin-top: 0;
+}
+
+.explanation-canvas p,
+.explanation-canvas li {
+    line-height: 1.75;
+}
+
+.explanation-canvas p {
+    margin: 8px 0;
+}
+
+.explanation-canvas ul,
+.explanation-canvas ol {
+    margin: 8px 0 16px;
+    padding-left: 25px;
+}
+
+.explanation-canvas li::marker {
+    color: #0d7490;
+    font-weight: 700;
+}
+
+.explanation-canvas .study-label {
+    margin: 18px 0 4px;
+    color: #0d7490;
+    font-weight: 700;
+}
+
+.explanation-canvas .formula-card,
+.explanation-canvas .example-card {
+    margin: 12px 0;
+    padding: 13px 16px;
+    border-left: 4px solid #0d7490;
+    background: #ecfeff;
+    border-radius: 8px;
+}
+
+.explanation-canvas pre {
+    margin: 12px 0;
+    padding: 15px;
+    overflow-x: auto;
+    border-radius: 9px;
+    background: #102a43;
+    color: #e6f6ff;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.explanation-canvas .mermaid {
+    margin: 16px 0;
+    padding: 12px;
+    overflow-x: auto;
+    text-align: center;
+    background: #f0fdfa;
+    border: 1px solid #b7e4df;
+    border-radius: 10px;
+}
+
+.explanation-canvas .empty-explanation {
+    color: #64748b;
+}
+
+.explanation-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.explanation-actions button {
+    width: auto;
+    min-width: 130px;
+}
+
+.explanation-actions select {
+    min-width: 110px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font: inherit;
+}
+
+@media (max-width: 850px) {
+    .syllabus-explanation-layout {
+        grid-template-columns: 1fr;
+        padding: 24px 18px;
+    }
+
+    .explanation-canvas {
+        min-height: 300px;
+        padding: 16px;
+    }
+
+    .explanation-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .explanation-actions button {
+        width: 100%;
+    }
+
+    .explanation-actions select {
+        width: 100%;
+    }
+}
