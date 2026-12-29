@@ -1022,6 +1022,10 @@ def health():
         "status": "success",
         "message": "EduSummerizer server running",
         "persistent_storage": not app.config.get("DATABASE_IS_EPHEMERAL", False),
+        "email_configured": bool(
+            app.config.get("MAIL_USERNAME") and app.config.get("MAIL_PASSWORD")
+        ),
+        "admin_login_configured": bool(app.config.get("ADMIN_PASSWORD")),
         "runtime": "vercel" if os.getenv("VERCEL") == "1" else "local",
     })
 

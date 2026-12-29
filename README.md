@@ -102,6 +102,8 @@ For a deployed site, set `PUBLIC_BASE_URL` to the URL users can access (for exam
 
 On Vercel, configure `MYSQL_DATABASE_URI` or `EDUSUMMERIZER_DATABASE_URI` with a persistent MySQL connection URL, such as `mysql://user:password@host:3306/database`. MySQL URLs are normalized to the bundled PyMySQL driver. `DATABASE_URL` is also supported as a generic platform variable. When no persistent database URL is configured, the app can serve pages but uses temporary `/tmp` SQLite storage; registrations and account changes can be lost between function instances. Verify `/health` reports `"persistent_storage": true` before accepting production registrations. Existing SQLite data must be migrated to MySQL before switching production traffic. Vercel's function filesystem is temporary; set `EDUSUMMERIZER_UPLOAD_FOLDER` only to a writable persistent storage mount for uploaded files.
 
+For production login and password-reset email, configure `SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `FACULTY_LOGIN_PASSWORD`, `MAIL_USERNAME`, and `MAIL_PASSWORD` in the Vercel Production environment. Set `MAIL_SERVER`, `MAIL_PORT`, and `MAIL_USE_TLS` to match the SMTP provider. `/health` reports whether persistent storage, admin credentials, and SMTP credentials are configured without returning their values. Never commit production credentials to GitHub.
+
 ## Environment Variables
 
 The application expects the following variables in a local `.env` file:

@@ -14,6 +14,10 @@ from datetime import datetime
 
 from sqlalchemy import func
 
+import smtplib
+import ssl
+from email.message import EmailMessage
+
 from flask import (
     Blueprint,
     request,
@@ -47,7 +51,24 @@ otp_storage = {}
 # =====================================================
 
 def send_mail(recipient, subject, body):
-    raise RuntimeError("Email delivery is unavailable")
+    if not Config.MAIL_USERNAME or not Config.MAIL_PASSWORD:
+        raise RuntimeError("SMTP credentials are not configured")
+
+    message = EmailMessage()
+    message["From"] = Config.MAIL_USERNAME
+    message["To"] = recipient
+    message["Subject"] = subject
+    message.set_content(body)
+
+    with smtplib.SMTP(
+        Config.MAIL_SERVER,
+        Config.MAIL_PORT,
+        timeout=15,
+    ) as smtp:
+        if Config.MAIL_USE_TLS:
+            smtp.starttls(context=ssl.create_default_context())
+        smtp.login(Config.MAIL_USERNAME, Config.MAIL_PASSWORD)
+        smtp.send_message(message)
 
 
 ADMIN_EMAIL = Config.ADMIN_EMAIL

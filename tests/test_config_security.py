@@ -92,6 +92,16 @@ class ConfigSecurityTest(unittest.TestCase):
         self.assertNotIn('data-role="admin"', html.lower())
         self.assertNotIn('>Admin<', html)
 
+    def test_health_reports_production_configuration_without_secret_values(self):
+        response = app.test_client().get("/health")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIsInstance(data["persistent_storage"], bool)
+        self.assertIsInstance(data["email_configured"], bool)
+        self.assertIsInstance(data["admin_login_configured"], bool)
+        self.assertNotIn("MAIL_PASSWORD", data)
+        self.assertNotIn("ADMIN_PASSWORD", data)
+
     def test_admin_cannot_be_created_via_registration(self):
         client = app.test_client()
         payload = {
