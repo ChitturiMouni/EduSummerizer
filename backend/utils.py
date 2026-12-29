@@ -53,6 +53,15 @@ def is_full_official_college_name(value):
         return False
 
     key = cleaned.casefold().replace(".", "")
+    if key in {
+        "college name",
+        "my college",
+        "sample college",
+        "test college",
+        "your college",
+    }:
+        return False
+
     abbreviated_aliases = {
         alias
         for alias, canonical in COLLEGE_ALIASES.items()
@@ -64,9 +73,17 @@ def is_full_official_college_name(value):
     ):
         return False
 
+    words = [word.strip("().,") for word in cleaned.split()]
+    if cleaned.isupper():
+        substantive_words = [
+            word for word in words
+            if len(re.sub(r"[^A-Z]", "", word)) >= 4
+        ]
+        return len(substantive_words) >= 3
+
     return not any(
-        re.fullmatch(r"[A-Z]{2,}", word.strip("().,"))
-        for word in cleaned.split()
+        re.fullmatch(r"[A-Z]{2,}", word)
+        for word in words
     )
 
 

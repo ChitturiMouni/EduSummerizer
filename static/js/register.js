@@ -15,8 +15,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function isFullOfficialCollegeName(value) {
-        const words = value.trim().split(/\s+/).filter(Boolean);
-        if (words.length < 2 || value.trim().length > 150) return false;
+        const cleaned = value.trim().replace(/\s+/g, " ");
+        const words = cleaned.split(" ").filter(Boolean);
+        if (words.length < 2 || cleaned.length > 150) return false;
+
+        const normalized = cleaned.toLowerCase().replace(/\./g, "");
+        if (["college name", "my college", "sample college", "test college", "your college"].includes(normalized)) {
+            return false;
+        }
+
+        if (cleaned === cleaned.toUpperCase()) {
+            return words.filter(word => word.replace(/[^A-Z]/g, "").length >= 4).length >= 3;
+        }
+
         return !words.some(word => /^[A-Z]{2,}[.)]*$/.test(word));
     }
 

@@ -207,6 +207,14 @@ class ProfileRegistrationTest(unittest.TestCase):
         self.assertEqual(abbreviated.status_code, 400)
         self.assertIn("full official", abbreviated.get_json()["message"].lower())
 
+        for placeholder in ("Sample College", "Test College", "College Name"):
+            invalid = self.client.post(
+                "/api/register",
+                json=dict(student_payload, college=placeholder, email=f"{placeholder.split()[0].lower()}_{student_email}"),
+            )
+            self.assertEqual(invalid.status_code, 400)
+            self.assertIn("full official", invalid.get_json()["message"].lower())
+
         abbreviated_faculty = self.client.post(
             "/api/register",
             json=dict(faculty_payload, college="KIET", email=f"short_{faculty_email}"),
@@ -224,6 +232,43 @@ class ProfileRegistrationTest(unittest.TestCase):
         response = faculty_client.get("/api/faculty/students")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(any(item["email"] == student_email for item in response.get_json()["students"]))
+
+    def test_registration_accepts_full_official_college_name_in_all_caps(self):
+        official_name = "KAKINADA INSTITUTION OF ENGINEERING AND TECHNOLOGY"
+        student = {
+            "name": "College Name Student",
+            "college": official_name,
+            "department": "Computer Science",
+            "mobile": "9876543214",
+            "email": f"uppercase_student_{uuid.uuid4().hex[:8]}@example.com",
+            "year": "2nd Year",
+            "password": "ValidPass@123",
+            "role": "student",
+        }
+        faculty = {
+            "name": "College Name Faculty",
+            "college": official_name,
+            "mobile": "9876543215",
+            "email": f"uppercase_faculty_{uuid.uuid4().hex[:8]}@example.com",
+            "password": Config.FACULTY_LOGIN_PASSWORD,
+            "role": "faculty",
+        }
+
+        student_response = self.client.post("/api/register", json=student)
+        faculty_response = self.client.post("/api/register", json=faculty)
+        self.assertEqual(student_response.status_code, 200, student_response.get_data(as_text=True))
+        self.assertEqual(faculty_response.status_code, 200, faculty_response.get_data(as_text=True))
+
+        with self.app.app_context():
+            student_profile = StudentProfile.query.filter_by(
+                user_id=student_response.get_json()["user"]["id"]
+            ).one()
+            faculty_profile = FacultyProfile.query.filter_by(
+                user_id=faculty_response.get_json()["user"]["id"]
+            ).one()
+            expected = "Kakinada Institute of Engineering and Technology"
+            self.assertEqual(student_profile.college, expected)
+            self.assertEqual(faculty_profile.college, expected)
 
     def test_registered_user_can_log_in_after_logout(self):
         email = f"student_{uuid.uuid4().hex[:8]}@example.com"
