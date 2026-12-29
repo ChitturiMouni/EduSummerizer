@@ -100,7 +100,7 @@ The home page QR and install link open `/install`, where compatible browsers can
 
 For a deployed site, set `PUBLIC_BASE_URL` to the URL users can access (for example, `https://edu-summerizer-seven.vercel.app`). The QR encodes that host plus `/install`. If `PUBLIC_BASE_URL` is empty, the app uses the host of the current request.
 
-On Vercel, the app uses `/tmp` for its default SQLite database and uploads so the function can start on Vercel's writable filesystem. `/tmp` is temporary and is not suitable for persistent user accounts or uploaded files. Set `EDUSUMMERIZER_DATABASE_URI` in Vercel's environment variables to a persistent SQLAlchemy-compatible database before using the app for real users. Set `EDUSUMMERIZER_UPLOAD_FOLDER` only to a writable persistent storage mount; Vercel's function filesystem does not provide one by default.
+On Vercel, configure `EDUSUMMERIZER_DATABASE_URI` to a persistent SQLAlchemy-compatible database (for example, a managed PostgreSQL database) before deploying. PostgreSQL URLs using `postgres://` or `postgresql://` are normalized to the bundled Psycopg 3 driver. The application refuses to start on Vercel when this variable is missing rather than accepting registrations into temporary `/tmp` SQLite storage that can lose accounts between function instances. Existing SQLite data must be migrated to the configured database before switching production traffic. Vercel's function filesystem is temporary; set `EDUSUMMERIZER_UPLOAD_FOLDER` only to a writable persistent storage mount for uploaded files.
 
 ## Environment Variables
 

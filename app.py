@@ -72,9 +72,9 @@ app.secret_key = app.config["SECRET_KEY"]
 app.config["SESSION_COOKIE_SAMESITE"] = app.config.get("SESSION_COOKIE_SAMESITE", "Lax")
 
 if app.config.get("DATABASE_IS_EPHEMERAL"):
-    print(
-        "[warning] Vercel is using temporary SQLite storage. "
-        "Set EDUSUMMERIZER_DATABASE_URI to a persistent database for production."
+    raise RuntimeError(
+        "Vercel requires EDUSUMMERIZER_DATABASE_URI to point to a persistent "
+        "database. Refusing to start with temporary SQLite storage."
     )
 
 
@@ -162,6 +162,11 @@ def refresh_session():
 
         user = User.query.get(session["user_id"])
         if user is None:
+            # A stale session must not be used to expose account data. Faculty
+            # list/detail routes still safely return an empty or unauthorized
+            # scope because they re-check the faculty profile.
+            if current_path.startswith("/api/faculty"):
+                return None
             session.clear()
             return None
 
@@ -191,19 +196,23 @@ def refresh_session():
     if current_path.startswith("/student"):
         if "user_id" not in session:
             return redirect(url_for("login"))
-        if session.get("role") not in {"student", "admin"}:
+        if session.get("role") != "student":
             role = session.get("role")
             if role == "faculty":
                 return redirect(url_for("faculty_dashboard"))
+            if role == "admin":
+                return redirect(url_for("admin_dashboard"))
             return redirect(url_for("login"))
 
     if current_path.startswith("/faculty"):
         if "user_id" not in session:
             return redirect(url_for("login"))
-        if session.get("role") not in {"faculty", "admin"}:
+        if session.get("role") != "faculty":
             role = session.get("role")
             if role == "student":
                 return redirect(url_for("student_dashboard"))
+            if role == "admin":
+                return redirect(url_for("admin_dashboard"))
             return redirect(url_for("login"))
 
 
@@ -701,7 +710,9 @@ def register():
     if request.method == "POST":
 
         name = (request.form.get("name") or "").strip()
-        college = (request.form.get("college") or "").strip()
+        college_input = (request.form.get("college") or "").strip()
+        from backend.utils import is_full_official_college_name, normalize_college
+        college = normalize_college(college_input)
         department = (request.form.get("department") or "").strip()
         mobile = (request.form.get("mobile") or "").strip()
         email = (request.form.get("email") or "").strip().lower()
@@ -720,6 +731,8 @@ def register():
             error = "Name is required"
         elif not college:
             error = "College is required"
+        elif not is_full_official_college_name(college_input):
+            error = "Enter the full official college name (do not use abbreviations)."
         elif not mobile:
             error = "Mobile number is required"
         elif not email:
@@ -734,6 +747,8 @@ def register():
             error = "Password is required"
         elif password != confirm_password:
             error = "Passwords do not match"
+        elif role == "faculty" and password != (Config.FACULTY_LOGIN_PASSWORD or "").strip():
+            error = "Faculty registration requires the configured faculty password."
         else:
             from backend.auth import is_valid_password
             valid_password, password_message = is_valid_password(password)

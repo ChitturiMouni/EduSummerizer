@@ -219,7 +219,7 @@ function renderStudents(students, groupedStudents = {}, departmentFilter = "all"
     if (!body) return;
 
     if (!students.length) {
-        body.innerHTML = '<tr><td colspan="7">No students found.</td></tr>';
+        body.innerHTML = '<tr><td colspan="13">No students found.</td></tr>';
         return;
     }
 
@@ -233,22 +233,28 @@ function renderStudents(students, groupedStudents = {}, departmentFilter = "all"
                 (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" })
             ).map(s => `
                 <tr>
-                    <td>${s.name}</td>
-                    <td>${s.email}</td>
-                    <td>${s.department || "-"}</td>
-                    <td>${s.year || "-"}</td>
-                    <td>${s.semester || "-"}</td>
+                    <td>${escapeHtml(s.name)}</td>
+                    <td>${escapeHtml(s.email)}</td>
+                    <td>${escapeHtml(s.mobile)}</td>
+                    <td>${escapeHtml(s.roll_number)}</td>
+                    <td>${escapeHtml(s.department)}</td>
+                    <td>${escapeHtml(s.degree)}</td>
+                    <td>${escapeHtml(s.year)}</td>
+                    <td>${escapeHtml(s.semester)}</td>
+                    <td>${escapeHtml(s.section)}</td>
                     <td>${s.progress || 0}%</td>
+                    <td>${s.score || 0}</td>
+                    <td>${escapeHtml(s.joined)}</td>
                     <td>
                         <button class="small-btn" onclick="viewStudent(${s.id})">View</button>
-                        <button class="small-btn danger" onclick="confirmDeleteStudent(${s.id}, '${String(s.name).replace(/'/g, "\\'")}')">Delete</button>
+                        <button class="small-btn danger" onclick="confirmDeleteStudent(${s.id})">Delete</button>
                     </td>
                 </tr>
             `).join("");
 
             return `
                 <tr class="group-header-row">
-                    <td colspan="7"><strong>${department}</strong></td>
+                    <td colspan="13"><strong>${escapeHtml(department)}</strong></td>
                 </tr>
                 ${rows}
             `;
@@ -258,18 +264,34 @@ function renderStudents(students, groupedStudents = {}, departmentFilter = "all"
 
     body.innerHTML = students.map(s => `
         <tr>
-            <td>${s.name}</td>
-            <td>${s.email}</td>
-            <td>${s.department || "-"}</td>
-            <td>${s.year || "-"}</td>
-            <td>${s.semester || "-"}</td>
+            <td>${escapeHtml(s.name)}</td>
+            <td>${escapeHtml(s.email)}</td>
+            <td>${escapeHtml(s.mobile)}</td>
+            <td>${escapeHtml(s.roll_number)}</td>
+            <td>${escapeHtml(s.department)}</td>
+            <td>${escapeHtml(s.degree)}</td>
+            <td>${escapeHtml(s.year)}</td>
+            <td>${escapeHtml(s.semester)}</td>
+            <td>${escapeHtml(s.section)}</td>
             <td>${s.progress || 0}%</td>
+            <td>${s.score || 0}</td>
+            <td>${escapeHtml(s.joined)}</td>
             <td>
                 <button class="small-btn" onclick="viewStudent(${s.id})">View</button>
-                <button class="small-btn danger" onclick="confirmDeleteStudent(${s.id}, '${String(s.name).replace(/'/g, "\\'")}')">Delete</button>
+                <button class="small-btn danger" onclick="confirmDeleteStudent(${s.id})">Delete</button>
             </td>
         </tr>
     `).join("");
+}
+
+function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
 }
 
 function viewStudent(id) {
@@ -280,7 +302,7 @@ function viewStudent(id) {
             const data = await resp.json();
             if (data.success && data.student) {
                 const s = data.student;
-                alert(`Student:\nName: ${s.name}\nEmail: ${s.email}\nDepartment: ${s.department || '-'}\nYear: ${s.year || '-'}\nSemester: ${s.semester || '-'}\nJoined: ${s.joined || '-'}\n`);
+                alert(`Student:\nName: ${s.name}\nEmail: ${s.email}\nMobile: ${s.mobile || '-'}\nCollege: ${s.college || '-'}\nRoll number: ${s.roll_number || '-'}\nDepartment: ${s.department || '-'}\nDegree: ${s.degree || '-'}\nYear: ${s.year || '-'}\nSemester: ${s.semester || '-'}\nSection: ${s.section || '-'}\nJoined: ${s.joined || '-'}\n`);
             } else {
                 alert(data.message || 'Student not found');
             }
@@ -291,8 +313,8 @@ function viewStudent(id) {
     })();
 }
 
-function confirmDeleteStudent(id, name) {
-    if (!confirm(`Delete student ${name}? This cannot be undone.`)) return;
+function confirmDeleteStudent(id) {
+    if (!confirm("Delete this student? This cannot be undone.")) return;
     deleteStudent(id);
 }
 

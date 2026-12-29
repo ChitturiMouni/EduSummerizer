@@ -11,7 +11,7 @@ from flask import (
     request
 )
 
-from sqlalchemy import func
+from sqlalchemy import false, func
 
 from database.models import (
     db,
@@ -61,13 +61,10 @@ def faculty_student_query(faculty_id):
         StudentProfile.user_id == User.id
     ).filter(User.role == "student")
 
-    if not faculty_profile:
-        return base_query, ""
+    if not faculty_profile or not (faculty_profile.college or "").strip():
+        return base_query.filter(false()), ""
 
     faculty_college = normalize_college(faculty_profile.college)
-
-    if not faculty_college:
-        return base_query, ""
 
     return base_query.filter(
         func.lower(func.trim(StudentProfile.college)).in_(college_match_values(faculty_college))
@@ -147,19 +144,28 @@ def dashboard():
             "message": "Faculty login required"
         }), 401
 
-    total_students = faculty_student_query(faculty_login())[0].count()
+    student_query, faculty_college = faculty_student_query(faculty_login())
+    total_students = student_query.count()
+    own_student_ids = [student.id for student in student_query.all()]
 
-    total_faculty = User.query.filter_by(
-        role="faculty"
-    ).count()
+    total_faculty = User.query.join(
+        FacultyProfile,
+        FacultyProfile.user_id == User.id
+    ).filter(
+        User.role == "faculty",
+        func.lower(func.trim(FacultyProfile.college)).in_(college_match_values(faculty_college))
+    ).count() if faculty_college else 0
 
-    total_uploads = UploadedFile.query.count()
+    total_uploads = FacultyUpload.query.filter(
+        func.lower(func.trim(FacultyUpload.college)).in_(college_match_values(faculty_college))
+    ).count() if faculty_college else 0
 
-    total_notes = Notes.query.count()
+    total_notes = Notes.query.filter(Notes.user_id.in_(own_student_ids)).count() if own_student_ids else 0
+    total_summaries = Summary.query.filter(Summary.user_id.in_(own_student_ids)).count() if own_student_ids else 0
 
-    total_summaries = Summary.query.count()
-
-    performance = Performance.query.all()
+    performance = Performance.query.filter(
+        Performance.student_id.in_(own_student_ids)
+    ).all() if own_student_ids else []
 
     average_progress = 0
     average_score = 0
@@ -218,10 +224,25 @@ def dashboard():
 def statistics():
 
     if not faculty_login():
-
         return jsonify({
             "success": False
         }), 401
+
+    student_query, faculty_college = faculty_student_query(faculty_login())
+    own_student_ids = [student.id for student in student_query.all()]
+    total_students = student_query.count()
+    total_faculty = User.query.join(
+        FacultyProfile,
+        FacultyProfile.user_id == User.id
+    ).filter(
+        User.role == "faculty",
+        func.lower(func.trim(FacultyProfile.college)).in_(college_match_values(faculty_college))
+    ).count() if faculty_college else 0
+    total_uploads = FacultyUpload.query.filter(
+        func.lower(func.trim(FacultyUpload.college)).in_(college_match_values(faculty_college))
+    ).count() if faculty_college else 0
+    total_notes = Notes.query.filter(Notes.user_id.in_(own_student_ids)).count() if own_student_ids else 0
+    total_summaries = Summary.query.filter(Summary.user_id.in_(own_student_ids)).count() if own_student_ids else 0
 
     return jsonify({
 
@@ -229,22 +250,17 @@ def statistics():
 
         "statistics": {
 
-            "users": User.query.count(),
+            "users": total_students,
 
-            "students":
-                User.query.filter_by(role="student").count(),
+            "students": total_students,
 
-            "faculty":
-                User.query.filter_by(role="faculty").count(),
+            "faculty": total_faculty,
 
-            "uploads":
-                UploadedFile.query.count(),
+            "uploads": total_uploads,
 
-            "notes":
-                Notes.query.count(),
+            "notes": total_notes,
 
-            "summaries":
-                Summary.query.count()
+            "summaries": total_summaries
 
         }
 
@@ -299,10 +315,13 @@ def student_list():
             "college": profile.college if profile else "",
             "department": profile.department if profile else "",
             "year": profile.year if profile else "",
+            "degree": profile.degree if profile else "",
             "roll_number": profile.roll_number if profile else "",
             "semester": profile.semester if profile else "",
+            "section": profile.section if profile else "",
             "progress": performance.learning_progress if performance else 0,
-            "score": performance.quiz_score if performance else 0
+            "score": performance.quiz_score if performance else 0,
+            "joined": user.created_at.strftime("%d-%m-%Y") if user.created_at else ""
         }
 
         data.append(item)
@@ -384,14 +403,20 @@ def student_details(student_id):
             "year":
                 profile.year if profile else "",
 
+            "degree":
+                profile.degree if profile else "",
+
             "roll_number":
                 profile.roll_number if profile else "",
 
             "semester":
                 profile.semester if profile else "",
 
+            "section":
+                profile.section if profile else "",
+
             "joined":
-                user.created_at.strftime("%d-%m-%Y")
+                user.created_at.strftime("%d-%m-%Y") if user.created_at else ""
 
         }
 

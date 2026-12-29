@@ -13,8 +13,6 @@
 
 import os
 
-from openai import OpenAI
-
 from config import Config
 
 
@@ -48,6 +46,12 @@ def _get_api_key():
 def get_client():
     """Build and return an OpenAI-compatible client using the
     provider and key configured in .env / config.py."""
+    try:
+        from openai import OpenAI
+    except ImportError as exc:
+        raise RuntimeError(
+            "The OpenAI SDK is unavailable or incompatible. Reinstall requirements.txt."
+        ) from exc
     api_key = _get_api_key()
     if not api_key:
         raise RuntimeError(
@@ -66,8 +70,3 @@ def get_model():
     return Config.AI_MODEL
 
 
-# Pre-build a shared client instance so all blueprints reuse it.
-client = get_client()
-
-# Expose the model name for modules that reference it.
-MODEL = get_model()

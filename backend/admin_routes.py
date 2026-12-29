@@ -16,6 +16,7 @@ from werkzeug.utils import secure_filename
 import os
 
 from backend.auth import ADMIN_EMAIL
+from backend.utils import college_match_values, normalize_college
 
 from database.models import (
     db,
@@ -221,17 +222,28 @@ def students():
         return jsonify({"success": False, "message": "Admin login required"}), 401
 
     students = User.query.filter_by(role="student").order_by(User.name.asc()).all()
+    college_filter = normalize_college(request.args.get("college", "").strip())
+    college_values = set(college_match_values(college_filter)) if college_filter else None
     data = []
     for user in students:
         profile = StudentProfile.query.filter_by(user_id=user.id).first()
+        if college_values:
+            profile_college = normalize_college(profile.college if profile else "")
+            if set(college_match_values(profile_college)).isdisjoint(college_values):
+                continue
         performance = Performance.query.filter_by(student_id=user.id).first()
         data.append({
             "id": user.id,
             "name": user.name,
             "email": user.email,
+            "mobile": user.mobile or "",
+            "college": profile.college if profile else "",
             "department": profile.department if profile else "",
             "year": profile.year if profile else "",
+            "degree": profile.degree if profile else "",
+            "roll_number": profile.roll_number if profile else "",
             "semester": profile.semester if profile else "",
+            "section": profile.section if profile else "",
             "progress": performance.learning_progress if performance else 0,
             "score": performance.quiz_score if performance else 0,
             "status": "blocked" if user.is_blocked else "active",
@@ -251,13 +263,22 @@ def faculty():
         return jsonify({"success": False, "message": "Admin login required"}), 401
 
     faculty_list = User.query.filter_by(role="faculty").order_by(User.name.asc()).all()
+    college_filter = normalize_college(request.args.get("college", "").strip())
+    college_values = set(college_match_values(college_filter)) if college_filter else None
     data = []
     for user in faculty_list:
         profile = FacultyProfile.query.filter_by(user_id=user.id).first()
+        if college_values:
+            profile_college = normalize_college(profile.college if profile else "")
+            if set(college_match_values(profile_college)).isdisjoint(college_values):
+                continue
         data.append({
             "id": user.id,
             "name": user.name,
             "email": user.email,
+            "mobile": user.mobile or "",
+            "college": profile.college if profile else "",
+            "employee_id": profile.employee_id if profile else "",
             "department": profile.department if profile else "",
             "designation": profile.designation if profile else "",
             "specialization": profile.specialization if profile else "",
@@ -312,10 +333,10 @@ def colleges():
     values = set()
     for profile in StudentProfile.query.with_entities(StudentProfile.college).all():
         if profile[0] and profile[0].strip():
-            values.add(profile[0].strip())
+            values.add(normalize_college(profile[0]))
     for profile in FacultyProfile.query.with_entities(FacultyProfile.college).all():
         if profile[0] and profile[0].strip():
-            values.add(profile[0].strip())
+            values.add(normalize_college(profile[0]))
     return jsonify({"success": True, "colleges": sorted(values, key=str.casefold)})
 
 

@@ -32,11 +32,11 @@
             </li>
             <li data-section="students">
                 <i class="fa-solid fa-user-graduate"></i>
-                <span>Students</span>
+                <span>Student Details</span>
             </li>
             <li data-section="faculty">
                 <i class="fa-solid fa-chalkboard-user"></i>
-                <span>Faculty</span>
+                <span>Faculty Details</span>
             </li>
             <li data-section="studentLogins">
                 <i class="fa-solid fa-user-check"></i>
@@ -193,8 +193,11 @@
         <section class="section" id="studentsSection">
             <div class="dashboard-box">
                 <div class="box-header">
-                    <h2>Students</h2>
+                    <h2>Student Details</h2>
                     <div class="table-actions">
+                        <select id="studentCollegeFilter" aria-label="Filter students by college" class="search-input">
+                            <option value="all">All Colleges</option>
+                        </select>
                         <input type="text" id="studentSearch" placeholder="Search students..." class="search-input">
                     </div>
                 </div>
@@ -204,15 +207,22 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Roll Number</th>
+                                <th>College</th>
                                 <th>Department</th>
+                                <th>Degree</th>
                                 <th>Year</th>
+                                <th>Semester</th>
+                                <th>Section</th>
                                 <th>Progress</th>
                                 <th>Score</th>
+                                <th>Joined</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody id="studentsBody">
-                            <tr><td colspan="7">Loading students...</td></tr>
+                            <tr><td colspan="14">Loading students...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -226,7 +236,13 @@
         <section class="section" id="facultySection">
             <div class="dashboard-box">
                 <div class="box-header">
-                    <h2>Faculty</h2>
+                    <h2>Faculty Details</h2>
+                    <div class="table-actions">
+                        <select id="facultyCollegeFilter" aria-label="Filter faculty by college" class="search-input">
+                            <option value="all">All Colleges</option>
+                        </select>
+                        <input type="text" id="facultySearch" placeholder="Search faculty..." class="search-input">
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table">
@@ -234,13 +250,18 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Email</th>
+                                <th>Mobile</th>
+                                <th>College</th>
+                                <th>Employee ID</th>
+                                <th>Department</th>
                                 <th>Designation</th>
+                                <th>Specialization</th>
                                 <th>Joined</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody id="facultyBody">
-                            <tr><td colspan="5">Loading faculty...</td></tr>
+                            <tr><td colspan="10">Loading faculty...</td></tr>
                         </tbody>
                     </table>
                 </div>

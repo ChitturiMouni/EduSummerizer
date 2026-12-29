@@ -146,6 +146,7 @@ async function loadStudents() {
         const response = await fetch(API + "/students", { credentials: "include" });
         const data = await response.json();
         studentsCache = data.students || [];
+        populateAccountCollegeFilter("studentCollegeFilter", studentsCache);
         renderStudents(studentsCache);
     } catch (e) {
         console.error(e);
@@ -156,36 +157,82 @@ function renderStudents(students) {
     const body = document.getElementById("studentsBody");
     if (!body) return;
 
-    if (!students.length) {
-        body.innerHTML = '<tr><td colspan="7">No students found.</td></tr>';
+    const collegeFilter = document.getElementById("studentCollegeFilter");
+    const search = (document.getElementById("studentSearch")?.value || "").trim().toLowerCase();
+    const college = collegeFilter ? collegeFilter.value : "all";
+    const filtered = students.filter(s =>
+        (college === "all" || s.college === college) &&
+        (!search || [s.name, s.email, s.mobile, s.roll_number, s.department, s.college]
+            .some(value => String(value || "").toLowerCase().includes(search)))
+    );
+
+    if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="14">No students found.</td></tr>';
         return;
     }
 
-    body.innerHTML = students.map(s => `
-        <tr>
-            <td>${s.name}</td>
-            <td>${s.email}</td>
-            <td>${s.department || "-"}</td>
-            <td>${s.year || "-"}</td>
-            <td>${s.progress || 0}%</td>
-            <td>${s.score || 0}</td>
-            <td>
-                <button class="small-btn ${s.status === "blocked" ? "success-btn" : "danger-btn"}" onclick="toggleStudentBlock(${s.id}, '${s.status}')" title="${s.status === "blocked" ? "Unblock student" : "Block student"}"><i class="fa-solid fa-user-${s.status === "blocked" ? "check" : "lock"}"></i></button>
-                <button class="danger-btn" onclick="deleteUser(${s.id})" title="Delete student"><i class="fa-solid fa-trash"></i></button>
-            </td>
-        </tr>
-    `).join("");
+    const groups = filtered.reduce((result, student) => {
+        const key = student.college || "College not provided";
+        result[key] = result[key] || [];
+        result[key].push(student);
+        return result;
+    }, {});
+
+    body.innerHTML = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b))
+        .map(([collegeName, groupedStudents]) => `
+            <tr class="group-header-row"><td colspan="14"><strong>${escapeHtml(collegeName)}</strong></td></tr>
+            ${groupedStudents.map(s => `
+                <tr>
+                    <td>${escapeHtml(s.name)}</td>
+                    <td>${escapeHtml(s.email)}</td>
+                    <td>${escapeHtml(s.mobile)}</td>
+                    <td>${escapeHtml(s.roll_number)}</td>
+                    <td>${escapeHtml(s.college)}</td>
+                    <td>${escapeHtml(s.department)}</td>
+                    <td>${escapeHtml(s.degree)}</td>
+                    <td>${escapeHtml(s.year)}</td>
+                    <td>${escapeHtml(s.semester)}</td>
+                    <td>${escapeHtml(s.section)}</td>
+                    <td>${s.progress || 0}%</td>
+                    <td>${s.score || 0}</td>
+                    <td>${escapeHtml(s.joined)}</td>
+                    <td>
+                        <button class="small-btn ${s.status === "blocked" ? "success-btn" : "danger-btn"}" onclick="toggleStudentBlock(${s.id}, '${s.status}')" title="${s.status === "blocked" ? "Unblock student" : "Block student"}"><i class="fa-solid fa-user-${s.status === "blocked" ? "check" : "lock"}"></i></button>
+                        <button class="danger-btn" onclick="deleteUser(${s.id})" title="Delete student"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("")}
+        `).join("");
 }
 
-const searchInput = document.getElementById("studentSearch");
-if (searchInput) {
-    searchInput.addEventListener("keyup", function () {
-        const q = this.value.toLowerCase();
-        renderStudents(studentsCache.filter(s =>
-            (s.name || "").toLowerCase().includes(q) ||
-            (s.email || "").toLowerCase().includes(q)
-        ));
-    });
+function populateAccountCollegeFilter(id, records) {
+    const select = document.getElementById(id);
+    if (!select) return;
+    const selected = select.value || "all";
+    const colleges = [...new Set(records.map(record => record.college).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    select.replaceChildren(new Option("All Colleges", "all"));
+    colleges.forEach(college => select.add(new Option(college, college)));
+    select.value = colleges.includes(selected) ? selected : "all";
+}
+
+function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+const studentSearchInput = document.getElementById("studentSearch");
+const studentCollegeFilter = document.getElementById("studentCollegeFilter");
+if (studentSearchInput) {
+    studentSearchInput.addEventListener("input", () => renderStudents(studentsCache));
+}
+if (studentCollegeFilter) {
+    studentCollegeFilter.addEventListener("change", () => renderStudents(studentsCache));
 }
 
 // =====================================================
@@ -197,30 +244,68 @@ async function loadFaculty() {
         const response = await fetch(API + "/faculty", { credentials: "include" });
         const data = await response.json();
         facultyCache = data.faculty || [];
-
-        const body = document.getElementById("facultyBody");
-        if (!body) return;
-
-        if (!facultyCache.length) {
-            body.innerHTML = '<tr><td colspan="5">No faculty found.</td></tr>';
-            return;
-        }
-
-        body.innerHTML = facultyCache.map(f => `
-            <tr>
-                <td>${f.name}</td>
-                <td>${f.email}</td>
-                <td>${f.designation || "-"}</td>
-                <td>${f.joined || "-"}</td>
-                <td>
-                    <button class="small-btn ${f.status === "blocked" ? "success-btn" : "danger-btn"}" onclick="toggleFacultyBlock(${f.id}, '${f.status}')" title="${f.status === "blocked" ? "Unblock faculty" : "Block faculty"}"><i class="fa-solid fa-user-${f.status === "blocked" ? "check" : "lock"}"></i></button>
-                    <button class="danger-btn" onclick="deleteUser(${f.id})" title="Delete faculty"><i class="fa-solid fa-trash"></i></button>
-                </td>
-            </tr>
-        `).join("");
+        populateAccountCollegeFilter("facultyCollegeFilter", facultyCache);
+        renderFaculty(facultyCache);
     } catch (e) {
         console.error(e);
     }
+}
+
+function renderFaculty(faculty) {
+    const body = document.getElementById("facultyBody");
+    if (!body) return;
+
+    const collegeFilter = document.getElementById("facultyCollegeFilter");
+    const search = (document.getElementById("facultySearch")?.value || "").trim().toLowerCase();
+    const college = collegeFilter ? collegeFilter.value : "all";
+    const filtered = faculty.filter(f =>
+        (college === "all" || f.college === college) &&
+        (!search || [f.name, f.email, f.mobile, f.department, f.designation, f.specialization, f.college]
+            .some(value => String(value || "").toLowerCase().includes(search)))
+    );
+
+    if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="10">No faculty found.</td></tr>';
+        return;
+    }
+
+    const groups = filtered.reduce((result, member) => {
+        const key = member.college || "College not provided";
+        result[key] = result[key] || [];
+        result[key].push(member);
+        return result;
+    }, {});
+
+    body.innerHTML = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b))
+        .map(([collegeName, groupedFaculty]) => `
+            <tr class="group-header-row"><td colspan="10"><strong>${escapeHtml(collegeName)}</strong></td></tr>
+            ${groupedFaculty.map(f => `
+                <tr>
+                    <td>${escapeHtml(f.name)}</td>
+                    <td>${escapeHtml(f.email)}</td>
+                    <td>${escapeHtml(f.mobile)}</td>
+                    <td>${escapeHtml(f.college)}</td>
+                    <td>${escapeHtml(f.employee_id)}</td>
+                    <td>${escapeHtml(f.department)}</td>
+                    <td>${escapeHtml(f.designation)}</td>
+                    <td>${escapeHtml(f.specialization)}</td>
+                    <td>${escapeHtml(f.joined)}</td>
+                    <td>
+                        <button class="small-btn ${f.status === "blocked" ? "success-btn" : "danger-btn"}" onclick="toggleFacultyBlock(${f.id}, '${f.status}')" title="${f.status === "blocked" ? "Unblock faculty" : "Block faculty"}"><i class="fa-solid fa-user-${f.status === "blocked" ? "check" : "lock"}"></i></button>
+                        <button class="danger-btn" onclick="deleteUser(${f.id})" title="Delete faculty"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("")}
+        `).join("");
+}
+
+const facultySearchInput = document.getElementById("facultySearch");
+const facultyCollegeFilter = document.getElementById("facultyCollegeFilter");
+if (facultySearchInput) {
+    facultySearchInput.addEventListener("input", () => renderFaculty(facultyCache));
+}
+if (facultyCollegeFilter) {
+    facultyCollegeFilter.addEventListener("change", () => renderFaculty(facultyCache));
 }
 
 async function loadLoginMonitoring() {

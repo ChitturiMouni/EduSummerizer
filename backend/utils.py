@@ -5,6 +5,8 @@
 # Consolidated utility functions to eliminate duplicates
 # =====================================================
 
+import re
+
 # =====================================================
 # SUPPORTED LANGUAGES
 # =====================================================
@@ -42,6 +44,30 @@ def normalize_college(value):
     cleaned = clean_text(value)
     key = cleaned.casefold().replace(".", "")
     return COLLEGE_ALIASES.get(key, cleaned)
+
+
+def is_full_official_college_name(value):
+    """Reject abbreviated names at registration while retaining legacy matching."""
+    cleaned = clean_text(value)
+    if len(cleaned) > 150 or len(cleaned.split()) < 2:
+        return False
+
+    key = cleaned.casefold().replace(".", "")
+    abbreviated_aliases = {
+        alias
+        for alias, canonical in COLLEGE_ALIASES.items()
+        if " " not in alias and alias != canonical.casefold()
+    }
+    if key in abbreviated_aliases or any(
+        word.casefold().strip("().,") in abbreviated_aliases
+        for word in cleaned.split()
+    ):
+        return False
+
+    return not any(
+        re.fullmatch(r"[A-Z]{2,}", word.strip("().,"))
+        for word in cleaned.split()
+    )
 
 
 def college_match_values(value):

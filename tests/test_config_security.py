@@ -31,6 +31,28 @@ class ConfigSecurityTest(unittest.TestCase):
         finally:
             importlib.reload(config)
 
+    def test_vercel_postgres_uri_uses_psycopg_and_secure_session_cookie(self):
+        import config
+
+        try:
+            with patch.dict(
+                os.environ,
+                {
+                    "VERCEL": "1",
+                    "EDUSUMMERIZER_DATABASE_URI": "postgres://user:pass@example.com/app",
+                    "EDUSUMMERIZER_UPLOAD_FOLDER": "",
+                },
+                clear=True,
+            ), patch("dotenv.load_dotenv"):
+                importlib.reload(config)
+                self.assertEqual(
+                    config.Config.SQLALCHEMY_DATABASE_URI,
+                    "postgresql+psycopg://user:pass@example.com/app",
+                )
+                self.assertTrue(config.Config.SESSION_COOKIE_SECURE)
+        finally:
+            importlib.reload(config)
+
     def test_default_credentials_are_not_hardcoded(self):
         import config
         importlib.reload(config)

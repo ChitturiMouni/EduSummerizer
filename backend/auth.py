@@ -29,7 +29,7 @@ from database.models import (
     StudentProfile,
     FacultyProfile
 )
-from backend.utils import normalize_college
+from backend.utils import is_full_official_college_name, normalize_college
 
 auth = Blueprint(
     "auth",
@@ -260,7 +260,8 @@ def register():
         }), 400
 
     name = data.get("name", "").strip()
-    college = normalize_college(data.get("college", ""))
+    college_input = data.get("college", "")
+    college = normalize_college(college_input)
     mobile = data.get("mobile", "").strip()
     email = data.get("email", "").strip().lower()
     password = data.get("password", "")
@@ -287,17 +288,21 @@ def register():
             "message": "The admin account cannot be registered. Use the admin login."
         }), 400
 
-    # Registration role is determined by the password policy. The faculty
-    # password creates a faculty account; every other valid password creates a
-    # student account.
-    faculty_password = (_Config.FACULTY_LOGIN_PASSWORD or "").strip()
-    role = "faculty" if faculty_password and password == faculty_password else "student"
+    if requested_role not in ("student", "faculty"):
+        return jsonify({
+            "success": False,
+            "message": "Registration is allowed only for student or faculty accounts."
+        }), 400
 
-    if requested_role == "faculty" and role != "faculty":
+    faculty_password = (_Config.FACULTY_LOGIN_PASSWORD or "").strip()
+    if requested_role == "faculty" and (
+        not faculty_password or password != faculty_password
+    ):
         return jsonify({
             "success": False,
             "message": "Faculty registration requires the configured faculty password."
         }), 400
+    role = requested_role
 
     if not name:
         return jsonify({
@@ -309,6 +314,12 @@ def register():
         return jsonify({
             "success": False,
             "message": "College is required"
+        }), 400
+
+    if not is_full_official_college_name(college_input):
+        return jsonify({
+            "success": False,
+            "message": "Enter the full official college name (do not use abbreviations)."
         }), 400
 
     if not mobile:
@@ -437,6 +448,14 @@ def register():
     except Exception as e:
 
         db.session.rollback()
+
+        message = str(e)
+        if "UNIQUE" in message.upper() or "DUPLICATE" in message.upper():
+            message = "This account already exists. Please log in instead."
+            return jsonify({
+                "success": False,
+                "message": message
+            }), 409
 
         return jsonify({
             "success": False,
@@ -857,7 +876,13 @@ def update_profile():
             if "section" in data:
                 profile.section = (data.get("section") or "").strip()
             if "college" in data:
-                profile.college = normalize_college(data.get("college"))
+                college_input = str(data.get("college") or "").strip()
+                if not is_full_official_college_name(college_input):
+                    return jsonify({
+                        "success": False,
+                        "message": "Enter the full official college name (do not use abbreviations)."
+                    }), 400
+                profile.college = normalize_college(college_input)
 
         elif user.role == "faculty":
             profile = FacultyProfile.query.filter_by(
@@ -877,7 +902,13 @@ def update_profile():
             if "specialization" in data:
                 profile.specialization = (data.get("specialization") or "").strip()
             if "college" in data:
-                profile.college = normalize_college(data.get("college"))
+                college_input = str(data.get("college") or "").strip()
+                if not is_full_official_college_name(college_input):
+                    return jsonify({
+                        "success": False,
+                        "message": "Enter the full official college name (do not use abbreviations)."
+                    }), 400
+                profile.college = normalize_college(college_input)
 
         db.session.commit()
 

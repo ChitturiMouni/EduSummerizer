@@ -22,7 +22,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         email = f"student_{uuid.uuid4().hex[:8]}@example.com"
         payload = {
             "name": "Aisha Nair",
-            "college": "NIT Tiruchirappalli",
+            "college": "National Institute of Technology Tiruchirappalli",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": email,
@@ -44,7 +44,7 @@ class ProfileRegistrationTest(unittest.TestCase):
             self.assertEqual(user.role, "student")
             profile = StudentProfile.query.filter_by(user_id=user.id).first()
             self.assertIsNotNone(profile)
-            self.assertEqual(profile.college, "NIT Tiruchirappalli")
+            self.assertEqual(profile.college, "National Institute of Technology Tiruchirappalli")
             self.assertEqual(profile.department, "Computer Science")
             self.assertEqual(profile.year, "2nd Year")
             self.assertEqual(profile.roll_number, "CS-2024-17")
@@ -53,7 +53,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         email = f"profile_{uuid.uuid4().hex[:8]}@example.com"
         payload = {
             "name": "Profile Student",
-            "college": "VIT Vellore",
+            "college": "Vellore Institute of Technology",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": email,
@@ -84,7 +84,7 @@ class ProfileRegistrationTest(unittest.TestCase):
     def test_registration_rejects_duplicate_email_mobile_and_roll_number(self):
         first = {
             "name": "First Student",
-            "college": "VIT Vellore",
+            "college": "Vellore Institute of Technology",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": "first@example.com",
@@ -119,7 +119,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         password = "ValidPass@123"
         student_payload = {
             "name": "Registered Student",
-            "college": "IIT Delhi",
+            "college": "Indian Institute of Technology Delhi",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": student_email,
@@ -130,7 +130,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         }
         faculty_payload = {
             "name": "Registered Faculty",
-            "college": "IIT Delhi",
+            "college": "Indian Institute of Technology Delhi",
             "mobile": "9876543211",
             "email": faculty_email,
             "password": Config.FACULTY_LOGIN_PASSWORD,
@@ -157,7 +157,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         self.assertEqual(faculty_profile.status_code, 200)
 
         self.assertEqual(faculty_profile.get_json()["profile"]["email"], faculty_email)
-        self.assertEqual(faculty_profile.get_json()["profile"]["college"], "IIT Delhi")
+        self.assertEqual(faculty_profile.get_json()["profile"]["college"], "Indian Institute of Technology Delhi")
 
         with self.app.app_context():
             admin = User(
@@ -179,23 +179,40 @@ class ProfileRegistrationTest(unittest.TestCase):
 
         admin_students = admin_client.get("/api/admin/students").get_json()["students"]
         admin_faculty = admin_client.get("/api/admin/faculty").get_json()["faculty"]
-        self.assertTrue(any(item["email"] == student_email for item in admin_students))
-        self.assertTrue(any(item["email"] == faculty_email for item in admin_faculty))
+        registered_student = next(item for item in admin_students if item["email"] == student_email)
+        registered_faculty = next(item for item in admin_faculty if item["email"] == faculty_email)
+        self.assertEqual(registered_student["college"], "Indian Institute of Technology Delhi")
+        self.assertEqual(registered_student["mobile"], "9876543210")
+        self.assertIn("roll_number", registered_student)
+        self.assertEqual(registered_faculty["college"], "Indian Institute of Technology Delhi")
+        self.assertEqual(registered_faculty["mobile"], "9876543211")
 
-    def test_college_abbreviation_matches_full_name_for_faculty_students(self):
+    def test_registration_rejects_college_abbreviations_and_full_name_matches(self):
         student_email = f"kiet_student_{uuid.uuid4().hex[:8]}@example.com"
         faculty_email = f"kiet_faculty_{uuid.uuid4().hex[:8]}@example.com"
         password = "ValidPass@123"
         student_payload = {
-            "name": "KIET Student", "college": "KIET", "department": "Computer Science",
+            "name": "KIET Student", "college": "Kakinada Institute of Engineering and Technology", "department": "Computer Science",
             "mobile": "9876543210", "email": student_email, "year": "2nd Year",
             "password": password, "role": "student"
         }
         faculty_payload = {
             "name": "KIET Faculty",
-            "college": "Kakinada Institution of Engineering and Technology",
+            "college": "Kakinada Institute of Engineering and Technology",
             "mobile": "9876543211", "email": faculty_email, "password": Config.FACULTY_LOGIN_PASSWORD, "role": "faculty"
         }
+
+        abbreviated_payload = dict(student_payload, college="KIET")
+        abbreviated = self.client.post("/api/register", json=abbreviated_payload)
+        self.assertEqual(abbreviated.status_code, 400)
+        self.assertIn("full official", abbreviated.get_json()["message"].lower())
+
+        abbreviated_faculty = self.client.post(
+            "/api/register",
+            json=dict(faculty_payload, college="KIET", email=f"short_{faculty_email}"),
+        )
+        self.assertEqual(abbreviated_faculty.status_code, 400)
+        self.assertIn("full official", abbreviated_faculty.get_json()["message"].lower())
 
         self.assertEqual(self.client.post("/api/register", json=student_payload).status_code, 200)
         self.assertEqual(self.client.post("/api/register", json=faculty_payload).status_code, 200)
@@ -212,7 +229,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         email = f"student_{uuid.uuid4().hex[:8]}@example.com"
         payload = {
             "name": "Aisha Nair",
-            "college": "NIT Tiruchirappalli",
+            "college": "National Institute of Technology Tiruchirappalli",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": email,
@@ -241,7 +258,7 @@ class ProfileRegistrationTest(unittest.TestCase):
     def test_registration_rejects_disposable_email_and_fake_mobile(self):
         base_payload = {
             "name": "Invalid Contact",
-            "college": "NIT Tiruchirappalli",
+            "college": "National Institute of Technology Tiruchirappalli",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": "valid@example.com",
@@ -261,7 +278,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         email = f"student_{uuid.uuid4().hex[:8]}@example.com"
         payload = {
             "name": "Aisha Nair",
-            "college": "NIT Tiruchirappalli",
+            "college": "National Institute of Technology Tiruchirappalli",
             "department": "Computer Science",
             "mobile": "9876543210",
             "email": email,
@@ -327,7 +344,7 @@ class ProfileRegistrationTest(unittest.TestCase):
         email = f"student_{uuid.uuid4().hex[:8]}@example.com"
         payload = {
             "name": "Nisha Rao",
-            "college": "VIT Vellore",
+            "college": "Vellore Institute of Technology",
             "department": "AIDS",
             "mobile": "9876543211",
             "email": email,
@@ -369,15 +386,23 @@ class ProfileRegistrationTest(unittest.TestCase):
             student_id = int(student.id)
             profile = StudentProfile(
                 user_id=student_id,
-                college="IIT Delhi",
+                college="Indian Institute of Technology Delhi",
                 department="Mechanical Engineering",
                 year="3rd Year",
-                roll_number="ME-2023-44"
+                degree="B.Tech",
+                roll_number="ME-2023-44",
+                semester="5",
+                section="A",
             )
             db.session.add(profile)
             faculty = User(name="Dr. Sharma", email=f"faculty_{uuid.uuid4().hex[:8]}@example.com", role="faculty", mobile="9988776655")
             faculty.set_password("ValidPass@123")
             db.session.add(faculty)
+            db.session.flush()
+            db.session.add(FacultyProfile(
+                user_id=faculty.id,
+                college="Indian Institute of Technology Delhi",
+            ))
             db.session.commit()
 
         with self.app.app_context():
@@ -393,11 +418,24 @@ class ProfileRegistrationTest(unittest.TestCase):
             details = client.get(f'/api/faculty/student/{student_id}')
             payload = details.get_json()
             self.assertTrue(payload["success"])
-            self.assertEqual(payload["student"]["college"], "IIT Delhi")
+            self.assertEqual(payload["student"]["college"], "Indian Institute of Technology Delhi")
             self.assertEqual(payload["student"]["department"], "Mechanical Engineering")
             self.assertEqual(payload["student"]["mobile"], "9123456780")
             self.assertEqual(payload["student"]["roll_number"], "ME-2023-44")
             self.assertEqual(payload["student"]["year"], "3rd Year")
+            self.assertEqual(payload["student"]["degree"], "B.Tech")
+            self.assertEqual(payload["student"]["semester"], "5")
+            self.assertEqual(payload["student"]["section"], "A")
+
+    def test_faculty_without_college_profile_sees_no_students(self):
+        client = self.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = 1000000
+            session["role"] = "faculty"
+
+        response = client.get("/api/faculty/students")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["students"], [])
 
     def test_faculty_sees_only_its_college_students_grouped_by_department(self):
         with self.app.app_context():
@@ -411,20 +449,20 @@ class ProfileRegistrationTest(unittest.TestCase):
             db.session.add(faculty)
             db.session.flush()
             FacultyProfile.query.filter_by(user_id=faculty.id).delete()
-            faculty_profile = FacultyProfile(user_id=faculty.id, college="IIT Delhi")
+            faculty_profile = FacultyProfile(user_id=faculty.id, college="Indian Institute of Technology Delhi")
             db.session.add(faculty_profile)
 
             same_college_cse = User(name="Aman", email=f"student_{uuid.uuid4().hex[:8]}@example.com", role="student", mobile="9000000001")
             same_college_cse.set_password("ValidPass@123")
             db.session.add(same_college_cse)
             db.session.flush()
-            db.session.add(StudentProfile(user_id=same_college_cse.id, college="IIT Delhi", department="Computer Science", year="2nd Year", roll_number="CS-101"))
+            db.session.add(StudentProfile(user_id=same_college_cse.id, college="Indian Institute of Technology Delhi", department="Computer Science", year="2nd Year", roll_number="CS-101"))
 
             same_college_ece = User(name="Bharat", email=f"student_{uuid.uuid4().hex[:8]}@example.com", role="student", mobile="9000000002")
             same_college_ece.set_password("ValidPass@123")
             db.session.add(same_college_ece)
             db.session.flush()
-            db.session.add(StudentProfile(user_id=same_college_ece.id, college="IIT Delhi", department="Electronics", year="3rd Year", roll_number="EC-202"))
+            db.session.add(StudentProfile(user_id=same_college_ece.id, college="Indian Institute of Technology Delhi", department="Electronics", year="3rd Year", roll_number="EC-202"))
 
             other_college = User(name="Chitra", email=f"student_{uuid.uuid4().hex[:8]}@example.com", role="student", mobile="9000000003")
             other_college.set_password("ValidPass@123")
@@ -448,7 +486,7 @@ class ProfileRegistrationTest(unittest.TestCase):
             self.assertEqual(resp.status_code, 200, resp.get_data(as_text=True))
             self.assertTrue(payload['success'])
             self.assertEqual(len(payload['students']), 2)
-            self.assertEqual(set(student['college'] for student in payload['students']), {'IIT Delhi'})
+            self.assertEqual(set(student['college'] for student in payload['students']), {'Indian Institute of Technology Delhi'})
             grouped = payload.get('grouped_students', {})
             self.assertIn('Computer Science', grouped)
             self.assertIn('Electronics', grouped)

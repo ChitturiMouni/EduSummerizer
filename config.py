@@ -11,7 +11,10 @@ from dotenv import load_dotenv
 # Load the environment file beside this module so the app always uses the
 # workspace configuration, even when launched from another directory.
 PROJECT_ENV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-load_dotenv(PROJECT_ENV_FILE, override=True)
+# Deployment environment variables must win over a local .env file. This is
+# especially important on Vercel where DATABASE_URI and credentials are set
+# in the platform configuration.
+load_dotenv(PROJECT_ENV_FILE, override=False)
 
 
 class Config:
@@ -27,7 +30,10 @@ class Config:
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "0").strip().lower() in ("1", "true", "yes", "on")
+    SESSION_COOKIE_SECURE = os.getenv(
+        "SESSION_COOKIE_SECURE",
+        "1" if os.getenv("VERCEL") == "1" else "0",
+    ).strip().lower() in ("1", "true", "yes", "on")
     SESSION_REFRESH_EACH_REQUEST = True
     PERMANENT_SESSION_LIFETIME = timedelta(days=30)
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip()
@@ -43,6 +49,14 @@ class Config:
     IS_VERCEL = os.getenv("VERCEL") == "1"
     RUNTIME_DATA_DIR = "/tmp" if IS_VERCEL else BASE_DIR
     CONFIGURED_DATABASE_URI = os.getenv("EDUSUMMERIZER_DATABASE_URI", "").strip()
+    if CONFIGURED_DATABASE_URI.startswith("postgres://"):
+        CONFIGURED_DATABASE_URI = CONFIGURED_DATABASE_URI.replace(
+            "postgres://", "postgresql+psycopg://", 1
+        )
+    elif CONFIGURED_DATABASE_URI.startswith("postgresql://"):
+        CONFIGURED_DATABASE_URI = CONFIGURED_DATABASE_URI.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
     DEFAULT_DATABASE_PATH = (
         "/tmp/edusummerizer.db"
         if IS_VERCEL
@@ -250,7 +264,6 @@ class Config:
     # ===============================
 
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SECURE = False
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_REFRESH_EACH_REQUEST = True
     PERMANENT_SESSION_LIFETIME = timedelta(seconds=86400)

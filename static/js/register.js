@@ -14,6 +14,12 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
     }
 
+    function isFullOfficialCollegeName(value) {
+        const words = value.trim().split(/\s+/).filter(Boolean);
+        if (words.length < 2 || value.trim().length > 150) return false;
+        return !words.some(word => /^[A-Z]{2,}[.)]*$/.test(word));
+    }
+
 // =====================================================
     // ROLE SELECTION
     // =====================================================
@@ -106,6 +112,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!name || !college || !mobile || !email || !pass || !confirm) {
                 showMessage("Please fill in all required fields.", "error");
+                return;
+            }
+
+            if (!isFullOfficialCollegeName(college)) {
+                showMessage("Enter the full official college name (do not use abbreviations).", "error");
                 return;
             }
 
