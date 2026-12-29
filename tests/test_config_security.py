@@ -53,6 +53,27 @@ class ConfigSecurityTest(unittest.TestCase):
         finally:
             importlib.reload(config)
 
+    def test_vercel_mysql_uri_uses_pymysql_and_is_not_ephemeral(self):
+        import config
+
+        try:
+            with patch.dict(
+                os.environ,
+                {
+                    "VERCEL": "1",
+                    "MYSQL_DATABASE_URI": "mysql://user:pass@example.com/app",
+                },
+                clear=True,
+            ), patch("dotenv.load_dotenv"):
+                importlib.reload(config)
+                self.assertEqual(
+                    config.Config.SQLALCHEMY_DATABASE_URI,
+                    "mysql+pymysql://user:pass@example.com/app",
+                )
+                self.assertFalse(config.Config.DATABASE_IS_EPHEMERAL)
+        finally:
+            importlib.reload(config)
+
     def test_default_credentials_are_not_hardcoded(self):
         import config
         importlib.reload(config)

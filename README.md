@@ -100,7 +100,7 @@ The home page QR and install link open `/install`, where compatible browsers can
 
 For a deployed site, set `PUBLIC_BASE_URL` to the URL users can access (for example, `https://edu-summerizer-seven.vercel.app`). The QR encodes that host plus `/install`. If `PUBLIC_BASE_URL` is empty, the app uses the host of the current request.
 
-On Vercel, configure `EDUSUMMERIZER_DATABASE_URI` to a persistent SQLAlchemy-compatible database (for example, a managed PostgreSQL database) before deploying. PostgreSQL URLs using `postgres://` or `postgresql://` are normalized to the bundled Psycopg 3 driver. The application refuses to start on Vercel when this variable is missing rather than accepting registrations into temporary `/tmp` SQLite storage that can lose accounts between function instances. Existing SQLite data must be migrated to the configured database before switching production traffic. Vercel's function filesystem is temporary; set `EDUSUMMERIZER_UPLOAD_FOLDER` only to a writable persistent storage mount for uploaded files.
+On Vercel, configure `MYSQL_DATABASE_URI` or `EDUSUMMERIZER_DATABASE_URI` with a persistent MySQL connection URL, such as `mysql://user:password@host:3306/database`. MySQL URLs are normalized to the bundled PyMySQL driver. `DATABASE_URL` is also supported as a generic platform variable. When no persistent database URL is configured, the app can serve pages but uses temporary `/tmp` SQLite storage; registrations and account changes can be lost between function instances. Verify `/health` reports `"persistent_storage": true` before accepting production registrations. Existing SQLite data must be migrated to MySQL before switching production traffic. Vercel's function filesystem is temporary; set `EDUSUMMERIZER_UPLOAD_FOLDER` only to a writable persistent storage mount for uploaded files.
 
 ## Environment Variables
 
@@ -108,7 +108,7 @@ The application expects the following variables in a local `.env` file:
 
 - `SECRET_KEY`
 - `PUBLIC_BASE_URL` (optional; set to the URL users can access)
-- `EDUSUMMERIZER_DATABASE_URI` (optional locally; use a persistent database URL on Vercel)
+- `EDUSUMMERIZER_DATABASE_URI` or `MYSQL_DATABASE_URI` (optional locally; set a persistent MySQL URL on Vercel)
 - `EDUSUMMERIZER_UPLOAD_FOLDER` (optional upload storage path)
 - `ADMIN_EMAIL`
 - `ADMIN_NAME`

@@ -290,9 +290,11 @@ with app.app_context():
     for idx in user_indexes:
         cols = idx.get("column_names", [])
         if cols == ["mobile"]:
-            db.session.execute(
-                text(f"DROP INDEX {idx['name']}")
-            )
+            quoted_index = db.engine.dialect.identifier_preparer.quote(idx["name"])
+            if db.engine.dialect.name == "mysql":
+                db.session.execute(text(f"DROP INDEX {quoted_index} ON users"))
+            else:
+                db.session.execute(text(f"DROP INDEX {quoted_index}"))
             db.session.commit()
             print(f"[migrate] dropped unique index {idx['name']} on users.mobile")
 
