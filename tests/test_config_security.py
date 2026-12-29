@@ -1,13 +1,36 @@
 import os
 import unittest
-
 import importlib
+from unittest.mock import patch
 
 from app import app
 from database.models import User, db
 
 
 class ConfigSecurityTest(unittest.TestCase):
+    def test_vercel_runtime_defaults_writable_data_to_tmp(self):
+        import config
+
+        try:
+            with patch.dict(
+                os.environ,
+                {
+                    "VERCEL": "1",
+                    "EDUSUMMERIZER_DATABASE_URI": "",
+                    "EDUSUMMERIZER_UPLOAD_FOLDER": "",
+                },
+            ), patch("dotenv.load_dotenv"):
+                importlib.reload(config)
+
+                self.assertEqual(
+                    config.Config.SQLALCHEMY_DATABASE_URI,
+                    "sqlite:////tmp/edusummerizer.db",
+                )
+                self.assertEqual(config.Config.UPLOAD_FOLDER, "/tmp/uploads")
+                self.assertTrue(config.Config.DATABASE_IS_EPHEMERAL)
+        finally:
+            importlib.reload(config)
+
     def test_default_credentials_are_not_hardcoded(self):
         import config
         importlib.reload(config)

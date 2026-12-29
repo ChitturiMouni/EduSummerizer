@@ -5,16 +5,21 @@
 
 import os
 import re
+from io import BytesIO
 
+import qrcode
 from flask import (
     Flask,
+    current_app,
     render_template,
     redirect,
     request,
     session,
     jsonify,
     url_for,
-    abort
+    abort,
+    send_file,
+    send_from_directory
 )
 
 from flask_cors import CORS  # type: ignore[reportMissingModuleSource]
@@ -65,6 +70,12 @@ app = Flask(
 app.config.from_object(Config)
 app.secret_key = app.config["SECRET_KEY"]
 app.config["SESSION_COOKIE_SAMESITE"] = app.config.get("SESSION_COOKIE_SAMESITE", "Lax")
+
+if app.config.get("DATABASE_IS_EPHEMERAL"):
+    print(
+        "[warning] Vercel is using temporary SQLite storage. "
+        "Set EDUSUMMERIZER_DATABASE_URI to a persistent database for production."
+    )
 
 
 # =====================================================
@@ -454,8 +465,51 @@ app.register_blueprint(
 def home():
 
     return render_template(
-        "home.html"
+        "home.html",
+        install_url=public_app_url("/install")
     )
+
+
+def public_app_url(path="/"):
+    configured_url = current_app.config.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    base_url = configured_url or request.url_root.rstrip("/")
+    return base_url + path
+
+
+@app.route("/app-qr.png")
+def app_qr_code():
+    image = qrcode.make(public_app_url("/install"))
+    image_buffer = BytesIO()
+    image.save(image_buffer, format="PNG")
+    image_buffer.seek(0)
+
+    return send_file(
+        image_buffer,
+        mimetype="image/png",
+        as_attachment=request.args.get("download") == "1",
+        download_name="edusummerizer-qr.png",
+        max_age=0
+    )
+
+
+@app.route("/install")
+def install_page():
+    return render_template(
+        "install.html",
+        app_url=public_app_url("/")
+    )
+
+
+@app.route("/service-worker.js")
+def service_worker():
+    response = send_from_directory(
+        app.static_folder,
+        "service-worker.js",
+        mimetype="application/javascript"
+    )
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 @app.route("/home")

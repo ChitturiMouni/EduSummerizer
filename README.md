@@ -92,13 +92,24 @@ Then update the values in `.env` for your own credentials.
 python app.py
 ```
 
-The app will run on http://127.0.0.1:5000 by default.
+The app listens on port 5000. The home page includes a QR code that opens EduSummerizer in a device browser, plus a button to download the QR image.
+
+To scan the QR from another device while running locally, open the app on your computer using its LAN address (for example, `http://192.168.1.25:5000`), allow port 5000 through the computer firewall, and connect the other device to the same Wi-Fi. A QR code containing `127.0.0.1` or `localhost` only works on the computer running the app.
+
+The home page QR and install link open `/install`, where compatible browsers can install the EduSummerizer PWA. Android and desktop browsers show an install action when supported. On iPhone or iPad, open the link in Safari and use **Share → Add to Home Screen**. This installs the website as a PWA; it is not an APK or an App Store download. PWA installation requires HTTPS in production.
+
+For a deployed site, set `PUBLIC_BASE_URL` to the URL users can access (for example, `https://edu-summerizer-seven.vercel.app`). The QR encodes that host plus `/install`. If `PUBLIC_BASE_URL` is empty, the app uses the host of the current request.
+
+On Vercel, the app uses `/tmp` for its default SQLite database and uploads so the function can start on Vercel's writable filesystem. `/tmp` is temporary and is not suitable for persistent user accounts or uploaded files. Set `EDUSUMMERIZER_DATABASE_URI` in Vercel's environment variables to a persistent SQLAlchemy-compatible database before using the app for real users. Set `EDUSUMMERIZER_UPLOAD_FOLDER` only to a writable persistent storage mount; Vercel's function filesystem does not provide one by default.
 
 ## Environment Variables
 
 The application expects the following variables in a local `.env` file:
 
 - `SECRET_KEY`
+- `PUBLIC_BASE_URL` (optional; set to the URL users can access)
+- `EDUSUMMERIZER_DATABASE_URI` (optional locally; use a persistent database URL on Vercel)
+- `EDUSUMMERIZER_UPLOAD_FOLDER` (optional upload storage path)
 - `ADMIN_EMAIL`
 - `ADMIN_NAME`
 - `ADMIN_PASSWORD`

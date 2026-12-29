@@ -30,6 +30,7 @@ class Config:
     SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "0").strip().lower() in ("1", "true", "yes", "on")
     SESSION_REFRESH_EACH_REQUEST = True
     PERMANENT_SESSION_LIFETIME = timedelta(days=30)
+    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip()
 
     # ===============================
     # Database
@@ -39,10 +40,18 @@ class Config:
         os.path.dirname(__file__)
     )
 
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "EDUSUMMERIZER_DATABASE_URI",
-        "sqlite:///" + os.path.join(BASE_DIR, "database", "edusummerizer.db")
+    IS_VERCEL = os.getenv("VERCEL") == "1"
+    RUNTIME_DATA_DIR = "/tmp" if IS_VERCEL else BASE_DIR
+    CONFIGURED_DATABASE_URI = os.getenv("EDUSUMMERIZER_DATABASE_URI", "").strip()
+    DEFAULT_DATABASE_PATH = (
+        "/tmp/edusummerizer.db"
+        if IS_VERCEL
+        else os.path.join(BASE_DIR, "database", "edusummerizer.db")
     )
+    SQLALCHEMY_DATABASE_URI = CONFIGURED_DATABASE_URI or (
+        "sqlite:///" + DEFAULT_DATABASE_PATH
+    )
+    DATABASE_IS_EPHEMERAL = IS_VERCEL and not CONFIGURED_DATABASE_URI
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
@@ -50,9 +59,14 @@ class Config:
     # Upload Settings
     # ===============================
 
-    UPLOAD_FOLDER = os.path.join(
-        BASE_DIR,
-        "uploads"
+    DEFAULT_UPLOAD_FOLDER = (
+        "/tmp/uploads"
+        if IS_VERCEL
+        else os.path.join(BASE_DIR, "uploads")
+    )
+    UPLOAD_FOLDER = (
+        os.getenv("EDUSUMMERIZER_UPLOAD_FOLDER", "").strip()
+        or DEFAULT_UPLOAD_FOLDER
     )
 
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024

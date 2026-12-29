@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#123064">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EduSummerizer">
+    <meta name="description" content="Install EduSummerizer on your device for quick access to your learning dashboard.">
+    <title>Install EduSummerizer</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/app-icon-192.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/install.css') }}">
+</head>
+<body>
+    <main class="install-card">
+        <img class="install-icon" src="{{ url_for('static', filename='images/app-icon-192.png') }}" alt="">
+        <p class="install-eyebrow">YOUR LEARNING, ONE TAP AWAY</p>
+        <h1>Install EduSummerizer</h1>
+        <p class="install-intro">Add EduSummerizer to your device and open it like an app.</p>
+
+        <button id="installApp" class="install-button" type="button">Install app</button>
+        <p id="installStatus" class="install-status" role="status" aria-live="polite">
+            If the install button is unavailable, use your browser menu to install or add this app to your home screen.
+        </p>
+
+        <section class="install-help" aria-labelledby="install-help-title">
+            <h2 id="install-help-title">Install from your browser</h2>
+            <p><strong>Android:</strong> Open this page in Chrome, tap <em>Install app</em> or choose <em>Install app</em> from the browser menu.</p>
+            <p><strong>iPhone or iPad:</strong> Open this page in Safari, tap <em>Share</em>, then <em>Add to Home Screen</em>.</p>
+            <p><strong>Computer:</strong> In Chrome or Edge, select the install icon in the address bar or choose <em>Install EduSummerizer</em> from the browser menu.</p>
+        </section>
+
+        <a class="open-app-link" href="{{ app_url }}">Open EduSummerizer in browser</a>
+        <a class="back-link" href="{{ url_for('home') }}">Back to website</a>
+    </main>
+    <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

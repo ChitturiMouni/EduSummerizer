@@ -1,0 +1,111 @@
+:root {
+    color-scheme: light;
+    font-family: Arial, sans-serif;
+    color: #10213a;
+    background: #eef8ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #123064, #147fa7);
+}
+
+.install-card {
+    width: min(100%, 560px);
+    padding: clamp(24px, 6vw, 48px);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(2, 28, 54, .24);
+}
+
+.install-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 18px;
+}
+
+.install-eyebrow {
+    margin: 24px 0 8px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(30px, 7vw, 42px);
+    line-height: 1.1;
+}
+
+.install-intro,
+.install-help p,
+.install-status {
+    color: #52677f;
+    line-height: 1.6;
+}
+
+.install-button {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.install-button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #10b6ce;
+    outline-offset: 3px;
+}
+
+.install-status {
+    min-height: 48px;
+    margin: 12px 0 24px;
+    font-size: 14px;
+}
+
+.install-help {
+    padding: 20px;
+    border-radius: 14px;
+    background: #f2f8fc;
+}
+
+.install-help h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.install-help p {
+    margin: 10px 0 0;
+    font-size: 14px;
+}
+
+.open-app-link,
+.back-link {
+    display: block;
+    margin-top: 20px;
+    color: #174ea6;
+    font-weight: 700;
+    text-align: center;
+}
+
+.back-link {
+    margin-top: 14px;
+    color: #52677f;
+    font-size: 14px;
+}
