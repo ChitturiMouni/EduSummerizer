@@ -48,7 +48,13 @@ class Config:
 
     IS_VERCEL = os.getenv("VERCEL") == "1"
     RUNTIME_DATA_DIR = "/tmp" if IS_VERCEL else BASE_DIR
-    CONFIGURED_DATABASE_URI = os.getenv("EDUSUMMERIZER_DATABASE_URI", "").strip()
+    CONFIGURED_DATABASE_URI = (
+        os.getenv("EDUSUMMERIZER_DATABASE_URI", "").strip()
+        or os.getenv("DATABASE_URL", "").strip()
+        or os.getenv("POSTGRES_URL", "").strip()
+        or os.getenv("POSTGRES_PRISMA_URL", "").strip()
+        or os.getenv("NEON_DATABASE_URL", "").strip()
+    )
     if CONFIGURED_DATABASE_URI.startswith("postgres://"):
         CONFIGURED_DATABASE_URI = CONFIGURED_DATABASE_URI.replace(
             "postgres://", "postgresql+psycopg://", 1

@@ -72,9 +72,12 @@ app.secret_key = app.config["SECRET_KEY"]
 app.config["SESSION_COOKIE_SAMESITE"] = app.config.get("SESSION_COOKIE_SAMESITE", "Lax")
 
 if app.config.get("DATABASE_IS_EPHEMERAL"):
-    raise RuntimeError(
-        "Vercel requires EDUSUMMERIZER_DATABASE_URI to point to a persistent "
-        "database. Refusing to start with temporary SQLite storage."
+    # Serverless deployments can start on the temporary filesystem, but
+    # persistent account storage requires EDUSUMMERIZER_DATABASE_URI.
+    # Do not prevent the application from serving a health-check or homepage;
+    # operators can see the storage state through /health.
+    app.logger.warning(
+        "EDUSUMMERIZER_DATABASE_URI is not configured; Vercel uses temporary SQLite storage."
     )
 
 
@@ -1011,10 +1014,11 @@ def logout():
 
 @app.route("/health")
 def health():
-
     return jsonify({
         "status": "success",
-        "message": "EduSummerizer server running"
+        "message": "EduSummerizer server running",
+        "persistent_storage": not app.config.get("DATABASE_IS_EPHEMERAL", False),
+        "runtime": "vercel" if os.getenv("VERCEL") == "1" else "local",
     })
 
 

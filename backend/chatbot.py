@@ -697,18 +697,6 @@ def delete_all_chats():
         }), 500
 
 
-# =====================================================
-# DEFAULT ROUTE
-# =====================================================
-
-@chatbot.route("/health", methods=["GET"])
-def chatbot_home():
-
-    return jsonify({
-        "success": True,
-        "message": "EduSummerizer Chatbot API",
-        "version": "1.0"
-    })
 
 
 # =====================================================
